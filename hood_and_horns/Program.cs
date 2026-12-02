@@ -814,18 +814,29 @@ class MyGame : Game
         }        
     }
 
-    public Character Battle(Character opponent, Action<Character, Character> callback = null)
+    public Character Battle(Character opponent, Action<MyCharacter, Character> onPlayerDefeat = null)
     {
         Tale("Starting battle with " + opponent.Name);
         Battle currentBattle = new Battle(myPlayer, opponent);
         Character winner = currentBattle.SingleFight();
+        
         if (winner != myPlayer)
         {
-            Tale("You died.");
-            Tale("Game Over");
-            WaitInput();
-            Environment.Exit(0);
+            if (onPlayerDefeat != null)
+                onPlayerDefeat(myPlayer, opponent);
+            else
+            {
+                Tale("You died.");
+                Tale("Game Over");
+                WaitInput();
+                Environment.Exit(0);
+            }
         }
+        else
+        {
+            Tale("YOU WIN");
+        }
+
         Tale("Battle ended");
         return winner;
     }
@@ -861,11 +872,11 @@ class MyGame : Game
         //myPlayer.FindEquipment(new Club());
 
         // Battle
-        Character winner = Battle(testEnemy);
-        if (winner == Player)
-            Tale("YOU WIN");
-        else
+        Character winner = Battle(testEnemy, (player, opponent) =>
+        {
             Tale("YOU LOSE");
+        });
+        
 
         // Restore new myPlayer
         myPlayer = new MyCharacter();
