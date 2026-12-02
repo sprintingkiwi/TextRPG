@@ -675,27 +675,6 @@ public class Elixir : Potion
 }
 #endregion
 
-#region MyMusic
-public class IntroTheme : Music
-{
-    public override Note[] Tune => new Note[]
-    {
-        new Note(Tone.B, Duration.QUARTER),
-        new Note(Tone.A, Duration.QUARTER),
-        new Note(Tone.GbelowC, Duration.QUARTER),
-        new Note(Tone.A, Duration.QUARTER),
-        new Note(Tone.B, Duration.QUARTER),
-        new Note(Tone.B, Duration.QUARTER),
-        new Note(Tone.B, Duration.HALF),
-        new Note(Tone.A, Duration.QUARTER),
-        new Note(Tone.A, Duration.QUARTER),
-        new Note(Tone.A, Duration.HALF),
-        new Note(Tone.B, Duration.QUARTER),
-        new Note(Tone.D, Duration.QUARTER),
-        new Note(Tone.D, Duration.HALF)
-    };
-}
-#endregion
 
 #region Followers
 public abstract class Follower : MyCharacter
@@ -832,7 +811,23 @@ class MyGame : Game
         {
             Spell spell = Activator.CreateInstance(Type.GetType(spellData.Type)) as Spell;
             myPlayer.LearnSpell(spell, silent: true);
+        }        
+    }
+
+    public Character Battle(Character opponent, Action<Character, Character> callback = null)
+    {
+        Tale("Starting battle with " + opponent.Name);
+        Battle currentBattle = new Battle(myPlayer, opponent);
+        Character winner = currentBattle.SingleFight();
+        if (winner != myPlayer)
+        {
+            Tale("You died.");
+            Tale("Game Over");
+            WaitInput();
+            Environment.Exit(0);
         }
+        Tale("Battle ended");
+        return winner;
     }
 
     void BattleTest()
@@ -866,8 +861,7 @@ class MyGame : Game
         //myPlayer.FindEquipment(new Club());
 
         // Battle
-        Battle testBattle = new Battle(Player, testEnemy);
-        Character winner = testBattle.SingleFight();
+        Character winner = Battle(testEnemy);
         if (winner == Player)
             Tale("YOU WIN");
         else
@@ -917,7 +911,6 @@ class MyGame : Game
     protected override void MainMenu()
     {
     StartMenu:
-        //new Thread(() => new IntroTheme()).Start();
         Tale("Welcome to this Text Role-Playing Game!");
         switch (ProcessChoice(new string[]
         {
@@ -1178,7 +1171,7 @@ class MyGame : Game
             Tale("JUNO: That Goblin is armed with a club!");
             Tale("JUNO: With your sword you should have a weapon advantage on him.");
 
-            myPlayer.Battle(new Goblin(new Dictionary<Character.EquipSlot, Equipment>()
+            Battle(new Goblin(new Dictionary<Character.EquipSlot, Equipment>()
             {
                 { Character.EquipSlot.Weapon, new Club() }
             }));
@@ -1227,7 +1220,7 @@ class MyGame : Game
             Tale("JUNO: Watch out Kros! This Goblin is equipped with a Spear...");
             Tale("JUNO: You should change your weapon as soon as the battle starts, or you will suffer a weapon disadvantage!");
             
-            myPlayer.Battle(new Goblin(new Dictionary<Character.EquipSlot, Equipment>()
+            Battle(new Goblin(new Dictionary<Character.EquipSlot, Equipment>()
             {
                 { Character.EquipSlot.Weapon, new ShortSpear() }
             }));
@@ -1259,7 +1252,7 @@ class MyGame : Game
                 Tale("JUNO: ...But remember, I won't always be able to do this!");
             }
 
-            myPlayer.Battle(new Wolf());
+            Battle(new Wolf());
 
             achievements.Add("Hero");                        
             return "After Cave Terror";
@@ -1345,9 +1338,9 @@ class MyGame : Game
             Tale("KAZUTO: Giant Wasps, they're predators in these swamps. Prepare to fight!");
             Tale("As the buzz gets louder, four Giant Wasps with bloodshot eyes emerge surrounding the party.");
             Tale("KAZUTO: I'll take the two on the left, you take the two on the right!");
-            myPlayer.Battle(new GiantWasp());
+            Battle(new GiantWasp());
             Tale("You take down the first wasp, but the other one is still attacking you!");
-            myPlayer.Battle(new GiantWasp());
+            Battle(new GiantWasp());
             Tale("KAZUTO: They get more aggressive day after day... There must be something that's pushing them out of their territory.");
             Tale("---");
 
@@ -1413,11 +1406,11 @@ class MyGame : Game
             {
                 case 0:
                     Tale("You try to run away from the battle, but some enemy soldiers intercept you...");
-                    myPlayer.Battle(new Soldier(new Dictionary<Character.EquipSlot, Equipment>()
+                    Battle(new Soldier(new Dictionary<Character.EquipSlot, Equipment>()
                     {
                         { Character.EquipSlot.Weapon, new ShortSpear() },
                     }));
-                    myPlayer.Battle(new Soldier(new Dictionary<Character.EquipSlot, Equipment>()
+                    Battle(new Soldier(new Dictionary<Character.EquipSlot, Equipment>()
                     {
                         { Character.EquipSlot.Weapon, new SteelSword() },
                     }));
@@ -1427,14 +1420,14 @@ class MyGame : Game
                 case 1:
                     achievements.Add("Stand battle ground");
                     Tale("Some enemy soldiers attack you!");                    
-                    myPlayer.Battle(new Soldier(new Dictionary<Character.EquipSlot, Equipment>()
+                    Battle(new Soldier(new Dictionary<Character.EquipSlot, Equipment>()
                     {
                         { Character.EquipSlot.Weapon, new HandAxe() },
                         { Character.EquipSlot.Body, new LeatherArmor() },
                     }));
                     Tale("The enemy dropped a Hand Axe!");
                     myPlayer.FindEquipment(new HandAxe());
-                    myPlayer.Battle(new Soldier(new Dictionary<Character.EquipSlot, Equipment>()
+                    Battle(new Soldier(new Dictionary<Character.EquipSlot, Equipment>()
                     {
                         { Character.EquipSlot.Weapon, new ShortSpear() },
                     }));
@@ -1444,7 +1437,7 @@ class MyGame : Game
             Tale("You see Kazuto waiting still as three more human soldiers advance, than he sprints forward and after three cuts of his sword the soldiers lay dead on the ground.");
             Tale("JUNO: Kros watch! Behind you!");
             Tale("Another soldier is charging in your direction, but before he can reach you he gets enveloped in a small tornado of leaves.");
-            myPlayer.Battle(new Soldier(new Dictionary<Character.EquipSlot, Equipment>()
+            Battle(new Soldier(new Dictionary<Character.EquipSlot, Equipment>()
             {
                 { Character.EquipSlot.Weapon, new Club() },
             }));

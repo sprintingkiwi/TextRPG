@@ -104,7 +104,9 @@ namespace TextRPG
 
         protected override void OnBreak()
         {
+            // Notifica il giocatore che un equip è rotto
             Game.Instance.Tale(Name + " is broken.");
+
             user.UnEquip(this);
         }
 
@@ -454,20 +456,6 @@ namespace TextRPG
         public List<string> EquippableSlotsNames { get { return EquippableSlots.ToList().ConvertAll(x => x.ToString()); } }
 
 
-        public virtual void Battle(Character opponent, Action<Character, Character> callback = null)
-        {
-            Game.Instance.Tale("Starting battle with " + opponent.Name);
-            Battle currentBattle = new Battle(this, opponent);
-            Character winner = currentBattle.SingleFight();
-            if (winner != this)
-            {
-                Game.Instance.Tale("You died.");
-                Game.Instance.Tale("Game Over");
-                Game.Instance.WaitInput();
-                Environment.Exit(0);
-            }
-        }
-
         public void AddToInventory(Item item, bool silent = false)
         {
             if (inventory.Count < inventoryCapability)
@@ -721,8 +709,6 @@ namespace TextRPG
                 }
                 turn = !turn;
             }
-            Game.Instance.Tale("Battle ended");
-
             //if (callback != null) callback(Char1, Char2);
             //if (callback == null)
             //    return ManageBattleOutcome(outcome, char2);
@@ -779,96 +765,6 @@ namespace TextRPG
         {
             this.faces = faces;
             this.quantity = quantity;
-        }
-    }
-
-    public class Music
-    {
-        public virtual Note[] Tune => new Note[]
-        {
-            new Note(Tone.B, Duration.QUARTER),
-            new Note(Tone.A, Duration.QUARTER),
-            new Note(Tone.GbelowC, Duration.QUARTER),
-            new Note(Tone.A, Duration.QUARTER),
-            new Note(Tone.B, Duration.QUARTER),
-            new Note(Tone.B, Duration.QUARTER),
-            new Note(Tone.B, Duration.HALF),
-            new Note(Tone.A, Duration.QUARTER),
-            new Note(Tone.A, Duration.QUARTER),
-            new Note(Tone.A, Duration.HALF),
-            new Note(Tone.B, Duration.QUARTER),
-            new Note(Tone.D, Duration.QUARTER),
-            new Note(Tone.D, Duration.HALF)
-        };
-
-        //Thread musicThread;
-
-        public Music()
-        {
-            Play();
-            //musicThread = new Thread(Play);
-            //musicThread.Start();
-        }
-
-        // Play the notes in a song.
-        public void Play()
-        {
-            foreach (Note n in Tune)
-            {
-                if (n.NoteTone == Tone.REST)
-                    Thread.Sleep((int)n.NoteDuration);
-                else
-                    Console.Beep((int)n.NoteTone, (int)n.NoteDuration);
-            }
-        }
-
-        // Define the frequencies of notes in an octave, as well as
-        // silence (rest).
-        public enum Tone
-        {
-            REST = 0,
-            GbelowC = 196,
-            A = 220,
-            Asharp = 233,
-            B = 247,
-            C = 262,
-            Csharp = 277,
-            D = 294,
-            Dsharp = 311,
-            E = 330,
-            F = 349,
-            Fsharp = 370,
-            G = 392,
-            Gsharp = 415,
-        }
-
-        // Define the duration of a note in units of milliseconds.
-        public enum Duration
-        {
-            WHOLE = 1600,
-            HALF = WHOLE / 2,
-            QUARTER = HALF / 2,
-            EIGHTH = QUARTER / 2,
-            SIXTEENTH = EIGHTH / 2,
-        }
-
-        // Define a note as a frequency (tone) and the amount of
-        // time (duration) the note plays.
-        public struct Note
-        {
-            Tone toneVal;
-            Duration durVal;
-
-            // Define a constructor to create a specific note.
-            public Note(Tone frequency, Duration time)
-            {
-                toneVal = frequency;
-                durVal = time;
-            }
-
-            // Define properties to return the note's tone and duration.
-            public Tone NoteTone { get { return toneVal; } }
-            public Duration NoteDuration { get { return durVal; } }
         }
     }
 
