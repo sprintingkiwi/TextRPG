@@ -397,16 +397,12 @@ namespace TextRPG
 
             if (equipment.ContainsKey(newEquip.RequiredSlot))
                 equipment.Remove(newEquip.RequiredSlot);
-
-            if (!silent)
-                Game.Instance.Tale("Unequipped " + newEquip.Name);
         }
 
         public virtual void TakeDamage(int damage, string description = "")
         {
             if (damage < 1) { damage = 1; } // Prevent negative or null damage values
             this.damage += damage;
-            Game.Instance.Tale(LogAction("receive") + " " + damage.ToString() + " points of " + description + "damage");
             if (this.damage > MaxHP.Value) { this.damage = MaxHP.Value; } // Prevent damage bigger than MaxHP
         }
 
@@ -417,7 +413,6 @@ namespace TextRPG
 
         public virtual void UseConsumable(Consumable consumable)
         {
-            Game.Instance.Tale(LogAction("drink") + " " + consumable.Name);
             consumable.Use(this);
         }
 
@@ -803,11 +798,6 @@ namespace TextRPG
         public Game()
         {
             Instance = this;
-        }
-
-        public virtual string WaitInput()
-        {
-            return Console.ReadLine();
         }
 
         public virtual int ProcessChoice(string[] choices, string prompt = "")
