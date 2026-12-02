@@ -233,9 +233,7 @@ namespace TextRPG
     {
         public abstract string Name { get; }
 
-        public abstract class SkillOutcome;
-
-        public abstract SkillOutcome Effect(Character user, Character target);
+        public abstract void Effect(Character user, Character target);
 
         public virtual Action<Character, Character> CustomEffect { get { return (user, target) => { }; } }
 

@@ -5,7 +5,6 @@ using System.IO;
 using System.Text.Json;
 using TextRPG;
 using System.Threading;
-using System.Runtime.InteropServices;
 
 ////////////////////////////////////////////////
 // CREATE CUSTOM CLASSES
@@ -99,8 +98,7 @@ public class MyCharacter : Character
         switch (GetBattleActions()[actionID])
         {
             case "Attack":
-                WeaponAttack.WeaponAttackOutcome outcome = new WeaponAttack().Effect(this, opponent);
-            
+                new WeaponAttack().Effect(this, opponent);
                 break;
             case "Change Weapon":
                 if (GetEquipmentFromInventory(EquipSlot.Weapon).Count > 0)
@@ -328,26 +326,15 @@ public class GiantWasp : Enemy
 #region MyActions
 public class WeaponAttack : Skill
 {
-
-    public class WeaponAttackOutcome:SkillOutcome
-    {
-        public bool hit;
-        public bool critical;
-        public bool weaponBroken;
-        public string log;
-    }
-
+    
     public override string Name => "Weapon Attack";
 
-    public WeaponAttackOutcome weaponAttackOutcome;
-
-    public override WeaponAttackOutcome Effect(Character user, Character target)
+    public override void Effect(Character user, Character target)
     {
         Weapon weapon = user.ActiveWeapon;
         string attackLog = user.LogAction("attack") + " " + target.Name;
         if (!(weapon is NaturalWeapon)) { attackLog += " with " + weapon.Name; }
-        weaponAttackOutcome.log = attackLog;
-        // Game.Instance.Tale(attackLog);
+        Game.Instance.Tale(attackLog);
 
         // Random rolls
         Random rnd = new Random();
@@ -357,28 +344,21 @@ public class WeaponAttack : Skill
 
         if (hit)
         {
-            weaponAttackOutcome.hit = true;
-
             // Damage calculations
             int attackValue = rnd.Next(user.Attack.Value - weapon.RndRange, user.Attack.Value + weapon.RndRange + 1);
             if (!critical) { attackValue -= target.Defense.Value; }
             int damage = PhysicalDamage(attackValue, weapon.DmgType, target.ActiveWeapon.Weakness);
-            if (critical) { damage *= 3; weaponAttackOutcome.critical = true; }
-            // Game.Instance.Tale("CRITICAL HIT!"); } // Apply critical bonus
+            if (critical) { damage *= 3; Game.Instance.Tale("CRITICAL HIT!"); } // Apply critical bonus
 
             // Events call
             target.OnGetHit(damage);
             weapon.OnHit(user, target);
-            weaponAttackOutcome.weaponBroken = !weapon.Use(user);
-            // if (useOutcome) { Game.Instance.Tale(Name + " is broken.");}           
+            bool useOutcome = weapon.Use(user);
+            if (useOutcome) { Game.Instance.Tale(Name + " is broken.");}           
 
         }
-        // else { Game.Instance.Tale("The attack misses..."); }
-
-        return weaponAttackOutcome;
+        else { Game.Instance.Tale("The attack misses..."); }
     }
-
-
 
     public static int PhysicalDamage(int atkDamage, Weapon.DamageType userType, Weapon.DamageType targetWeakness)
     {
