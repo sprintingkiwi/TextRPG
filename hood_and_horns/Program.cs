@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using TextRPG;
+using System.Threading;
+using System.Runtime.InteropServices;
 
 ////////////////////////////////////////////////
 // CREATE CUSTOM CLASSES
@@ -21,7 +23,6 @@ public class MyCharacter : Character
         Name = "Kros";
     }
 
-    public List<Follower> followers = new List<Follower>();
     public override string Name { get; set; }
     protected int manaPoints = 1;
     public Stat MaxManaPoints { get; } = new Stat("Mana");
@@ -56,10 +57,6 @@ public class MyCharacter : Character
                 "Change Weapon"
         };
 
-        // Add Assist option when you have at least 1 follower
-        if (followers.Count > 0)
-            availableActions.Add("Assist");
-
         return availableActions.ToArray();
     }
 
@@ -68,8 +65,9 @@ public class MyCharacter : Character
         // Ask the player to choose among available actions
         ExecuteBattleAction(Game.Instance.ProcessChoice(GetBattleActions(), "Choose your action:"), opponent);
     }
-    public override void ShowStatus()
+    public void ShowStatus()
     {
+        Game.Instance.Tale(Name + " - HP: " + CurrentHP.ToString());
         string status = "Your name is " + Name + "\nHP: " + CurrentHP.ToString() + "\nMana Points: " + manaPoints.ToString() + "\nCurrent Equipment:";
         foreach (EquipSlot slot in equipment.Keys)
             status += "\n" + slot.ToString() + " => " + equipment[slot].ToString() + equipment[slot].PrintHealth;
@@ -101,7 +99,8 @@ public class MyCharacter : Character
         switch (GetBattleActions()[actionID])
         {
             case "Attack":
-                new WeaponAttack().Effect(this, opponent);
+                WeaponAttack.WeaponAttackOutcome outcome = new WeaponAttack().Effect(this, opponent);
+            
                 break;
             case "Change Weapon":
                 if (GetEquipmentFromInventory(EquipSlot.Weapon).Count > 0)
@@ -114,12 +113,6 @@ public class MyCharacter : Character
                 break;
             case "Drink Potion":
                 DrinkPotion();
-                break;
-            case "Assist":
-                int assistantChoice = Game.Instance.ProcessChoice(followers.ConvertAll(x => x.Name).ToArray());
-                Follower assistant = followers[assistantChoice];
-                Game.Instance.Tale("Receiving assist from " + assistant.Name + "!");
-                assistant.AssistAttack(opponent);
                 break;
             default:
                 break;
@@ -168,16 +161,13 @@ public class MyCharacter : Character
             Game.Instance.Tale("There are no Potions in your inventory...");
     }
 
-    //public override bool UseShield()
-    //{
-    //    switch (Game.Instance.ProcessChoice(new string[] { "YES", "NO" }, "Use the Shield?"))
-    //    {
-    //        case 0:
-    //            Game.Instance.Tale("The shield softens the blow.");
-    //            return true;
-    //        default: return false;
-    //    }
-    //}
+    public override void Equip(Equipment newEquip, bool silent = false)
+    {
+        base.Equip(newEquip, silent);
+        if (!silent)
+            Game.Instance.Tale("Equipped " + newEquip.Name);
+    }
+
 
     [System.Serializable]
     public class MySaveData : SaveData
@@ -338,14 +328,26 @@ public class GiantWasp : Enemy
 #region MyActions
 public class WeaponAttack : Skill
 {
+
+    public class WeaponAttackOutcome:SkillOutcome
+    {
+        public bool hit;
+        public bool critical;
+        public bool weaponBroken;
+        public string log;
+    }
+
     public override string Name => "Weapon Attack";
 
-    public override void Effect(Character user, Character target)
+    public WeaponAttackOutcome weaponAttackOutcome;
+
+    public override WeaponAttackOutcome Effect(Character user, Character target)
     {
         Weapon weapon = user.ActiveWeapon;
         string attackLog = user.LogAction("attack") + " " + target.Name;
         if (!(weapon is NaturalWeapon)) { attackLog += " with " + weapon.Name; }
-        Game.Instance.Tale(attackLog);
+        weaponAttackOutcome.log = attackLog;
+        // Game.Instance.Tale(attackLog);
 
         // Random rolls
         Random rnd = new Random();
@@ -355,19 +357,28 @@ public class WeaponAttack : Skill
 
         if (hit)
         {
+            weaponAttackOutcome.hit = true;
+
             // Damage calculations
             int attackValue = rnd.Next(user.Attack.Value - weapon.RndRange, user.Attack.Value + weapon.RndRange + 1);
             if (!critical) { attackValue -= target.Defense.Value; }
             int damage = PhysicalDamage(attackValue, weapon.DmgType, target.ActiveWeapon.Weakness);
-            if (critical) { damage *= 3; Game.Instance.Tale("CRITICAL HIT!"); } // Apply critical bonus
+            if (critical) { damage *= 3; weaponAttackOutcome.critical = true; }
+            // Game.Instance.Tale("CRITICAL HIT!"); } // Apply critical bonus
 
             // Events call
             target.OnGetHit(damage);
             weapon.OnHit(user, target);
-            weapon.Use(user);
+            weaponAttackOutcome.weaponBroken = !weapon.Use(user);
+            // if (useOutcome) { Game.Instance.Tale(Name + " is broken.");}           
+
         }
-        else { Game.Instance.Tale("The attack misses..."); }
+        // else { Game.Instance.Tale("The attack misses..."); }
+
+        return weaponAttackOutcome;
     }
+
+
 
     public static int PhysicalDamage(int atkDamage, Weapon.DamageType userType, Weapon.DamageType targetWeakness)
     {
@@ -464,6 +475,8 @@ public class Meteor : Spell
 #endregion
 
 #region MyItems
+
+
 public class RustySword : Sword
 {
     public override string Name => "Rusty Sword";
@@ -675,78 +688,6 @@ public class Elixir : Potion
 }
 #endregion
 
-
-#region Followers
-public abstract class Follower : MyCharacter
-{
-    private int assistPoints;
-    public abstract int MaxAssistPoints { get; }
-
-    public Follower()
-    {
-        assistPoints = MaxAssistPoints;
-    }
-
-    public void AssistAttack(Character opponent)
-    {
-        // Check for enough assist points
-        if (assistPoints > 0) assistPoints -= 1;
-        else { Game.Instance.Tale("Not enough assist points..."); return; }
-
-        new WeaponAttack().Effect(this, opponent);
-    }
-
-    public void Restore()
-    {
-        assistPoints = MaxAssistPoints;
-    }
-
-    public override void ChooseBattleAction(Character opponent)
-    {
-        throw new NotImplementedException();
-    }
-    protected override string[] GetBattleActions()
-    {
-        throw new NotImplementedException();
-    }
-    public override string LogAction(string actionName)
-    {
-        return Name + " " + actionName + "s";
-    }
-}
-
-public class Juno : Follower
-{
-    public override string Name => "Juno";
-
-    public override Spell.ElementType ElementWeakness => Spell.ElementType.Fire;
-
-    public override Spell.ElementType ElementResistance => Spell.ElementType.Earth;
-
-    public override int MaxAssistPoints => 2;
-
-    public class WindAttack : NaturalWeapon
-    {
-        public WindAttack(int rndRange, int precision) : base(rndRange, precision) { }
-
-        public override Action<Character, Character> CustomEffects => (user, target) =>
-        {
-            MyCharacter myTarget = (MyCharacter)target;
-            target.TakeDamage(
-                Spell.MagicDamage(100, Spell.ElementType.Air, myTarget.ElementWeakness, myTarget.ElementResistance),
-                "Magic ");
-        };
-    }
-
-    public Juno()
-    {
-        Attack.SetBaseValue(60);
-        NaturalWeapon = new WindAttack(rndRange: 20, precision: 90);
-    }
-}
-#endregion
-
-
 ////////////////////////////////////////////////
 // CREATE GAME
 ////////////////////////////////////////////////
@@ -757,12 +698,21 @@ class MyGame : Game
     //protected virtual MyCharacter MyPlayer => (MyCharacter)Player;
     protected override string StartScene => "Intro"; // Should be "Intro" for game to start from the beginning; For debug purposes better change it in the savegame.json file
 
-    // HERE YOUR CUSTOM WAY TO OUTPUT TEXT
-    //public override void Tale(string text, bool stop = true)
-    //{
-    //    Console.WriteLine("CIAO");
-    //    base.Tale(text, stop);
-    //}
+    public virtual void Tale(string text, bool stop = true, bool progressive = true)
+    {
+        if (progressive)
+            foreach (char c in text)
+            {
+                Console.Write(c);
+                Thread.Sleep(3);
+            }
+        else
+            Console.Write(text);
+
+        if (stop) { WaitInput(); }
+        else { Console.Write("\n"); }
+    }
+
     [System.Serializable]
     public class SaveGame
     {
@@ -857,9 +807,6 @@ class MyGame : Game
         //myPlayer.AddToInventory(new Potion(), silent: true);
         myPlayer.AddToInventory(new ThunderBlade(), silent: true);
 
-        // Assistants test
-        myPlayer.followers.Add(new Juno());
-
         // Test enemy
         //Enemy testEnemy = new Goblin(new Dictionary<Character.EquipSlot, Equipment>()
         //{
@@ -889,10 +836,6 @@ class MyGame : Game
 
         // Save current scene
         Save(SavePath);
-
-        // Reset followers (restore assist points, ecc)
-        foreach (Follower follower in myPlayer.followers)
-            follower.Restore();
 
         // Feedback
         Tale("You have recovered your energy.");

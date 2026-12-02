@@ -1,9 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
-using System.Text.Json;
-using System.IO;
 
 namespace TextRPG
 {
@@ -48,14 +45,15 @@ namespace TextRPG
             }
         }
 
-        public void Use(Character user)
+        public bool Use(Character user)
         {
             OnUse(user);
-            if (Durability < 0) return;
+            if (Durability < 0) return true;
             else
             {                
                 uses += 1;
-                if (uses >= Durability) { OnBreak(); }
+                if (uses >= Durability) { OnBreak(); return false; }
+                else return true;
             }
         }
 
@@ -104,9 +102,6 @@ namespace TextRPG
 
         protected override void OnBreak()
         {
-            // Notifica il giocatore che un equip è rotto
-            Game.Instance.Tale(Name + " is broken.");
-
             user.UnEquip(this);
         }
 
@@ -238,7 +233,9 @@ namespace TextRPG
     {
         public abstract string Name { get; }
 
-        public abstract void Effect(Character user, Character target);
+        public abstract class SkillOutcome;
+
+        public abstract SkillOutcome Effect(Character user, Character target);
 
         public virtual Action<Character, Character> CustomEffect { get { return (user, target) => { }; } }
 
@@ -379,10 +376,6 @@ namespace TextRPG
             }
         }
 
-        public virtual void ShowStatus()
-        {
-            Game.Instance.Tale(Name + " - HP: " + CurrentHP.ToString());
-        }
 
         public abstract string LogAction(string actionName);
         public Equipment GetEquipment(EquipSlot slot)
@@ -397,10 +390,7 @@ namespace TextRPG
             else
                 equipment.Add(newEquip.RequiredSlot, newEquip);
 
-            newEquip.OnEquip(this);
-
-            if (!silent)
-                Game.Instance.Tale("Equipped " + newEquip.Name);
+            newEquip.OnEquip(this);            
         }
 
         public virtual void UnEquip(Equipment newEquip, bool silent = false)
@@ -820,21 +810,6 @@ namespace TextRPG
         public virtual string WaitInput()
         {
             return Console.ReadLine();
-        }
-
-        public virtual void Tale(string text, bool stop = true, bool progressive = true)
-        {
-            if (progressive)
-                foreach (char c in text)
-                {
-                    Console.Write(c);
-                    Thread.Sleep(3);
-                }
-            else
-                Console.Write(text);
-
-            if (stop) { WaitInput(); }
-            else { Console.Write("\n"); }
         }
 
         public virtual int ProcessChoice(string[] choices, string prompt = "")
