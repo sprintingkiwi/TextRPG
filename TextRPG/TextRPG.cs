@@ -767,9 +767,7 @@ namespace TextRPG
             }
             else
             {
-                Console.WriteLine(new Exception("Scene not found"));
-                gameOver = true;
-                return "";
+                throw new InvalidOperationException("Scene '" + title + "' not found");
             }
         }
 

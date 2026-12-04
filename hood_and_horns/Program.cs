@@ -152,8 +152,6 @@ public class MyCharacter : Character
     public virtual void LearnSpell(Spell spell, bool silent = false)
     {
         spellbook.Add(spell);
-        if (!silent)
-            Utils.Tale("Learned spell: " + spell.Name);
     }
 
 
@@ -168,7 +166,11 @@ public class MyCharacter : Character
                 break;
             case "Change Weapon":
                 if (GetEquipmentFromInventory(EquipSlot.Weapon).Count > 0)
-                    EquipFromInventory(ChooseItemFromList(GetEquipmentFromInventory(EquipSlot.Weapon)));
+                {
+                    Equipment e = ChooseItemFromList(GetEquipmentFromInventory(EquipSlot.Weapon));
+                    EquipFromInventory(e);
+                    Utils.Tale("Equipped " + e.Name);
+                }                    
                 else
                     Utils.Tale("You don't have any weapon in your inventory.");
                 break;
@@ -223,12 +225,6 @@ public class MyCharacter : Character
         }
         else
             Utils.Tale("There are no Potions in your inventory...");
-    }
-
-    public override void Equip(Equipment newEquip)
-    {
-        base.Equip(newEquip);
-        Utils.Tale("Equipped " + newEquip.Name);
     }
 
     public override void TakeDamage(int damage, string description = "")
@@ -1250,6 +1246,7 @@ class MyGame : Game
             Utils.Tale("Remember, in order to cast a spell, you must bind it to its name, exactly as it is written!");
             Utils.Tale("Fire Ball");
             myPlayer.LearnSpell(new FireBall());
+            Utils.Tale("Learned spell: " + "Fire Ball");
 
             achievements.Add("Spellcaster"); // The myPlayer passed the tutorial
             Save(SavePath); // We can save the game because the myPlayer will be able to go back to the Inn anyway
@@ -1628,11 +1625,17 @@ class MyGame : Game
 class Program
 {
     static void Main(string[] args)
-    {      
-        new MyGame().Run();
-
-        Utils.Tale("GAME OVER");
-        Utils.Tale("PRESS A KEY TO CLOSE THE GAME");
-        Utils.WaitInput();
+    {
+        try
+        {
+            new MyGame().Run();
+            Utils.Tale("GAME OVER");
+            Utils.Tale("PRESS A KEY TO CLOSE THE GAME");
+            Utils.WaitInput();
+        }
+        catch (InvalidOperationException e)
+        {
+            Utils.Tale(e.Message);
+        }        
     }
 }
