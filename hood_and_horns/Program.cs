@@ -5,6 +5,7 @@ using System.IO;
 using System.Text.Json;
 using TextRPG;
 using System.Threading;
+using System.ComponentModel;
 
 
 
@@ -29,6 +30,43 @@ public static class Utils
     public static string WaitInput()
         {
             return Console.ReadLine();
+        }
+
+    public static int ProcessChoice(string[] choices, string prompt = "")
+        {
+            int InvalidInput()
+            {
+                Tale("Invalid input...", stop: false);
+                return Utils.ProcessChoice(choices);
+            }
+
+            string choiceOutput = "";
+            for (int i = 0; i < choices.Length; i++)
+            {
+                choiceOutput += (i + 1).ToString() + ": " + choices[i] + "\n"; // PS: Choices start from 1
+            }
+
+            if (prompt != "") { prompt = "\n" + prompt; }
+            Console.Write(prompt + "\n");
+            Console.WriteLine(choiceOutput);
+            string answer = WaitInput();
+            int parsedAnswer;
+            if (int.TryParse(answer, out parsedAnswer))
+            {
+                parsedAnswer -= 1; // Choices start from 1
+                if (parsedAnswer < 0 || parsedAnswer >= choices.Length)
+                {
+                    return InvalidInput();
+                }
+                else
+                {
+                    return parsedAnswer;
+                }
+            }
+            else
+            {
+                return InvalidInput();
+            }
         }
 }
 #endregion
@@ -90,7 +128,7 @@ public class MyCharacter : Character
     public override void ChooseBattleAction(Character opponent) // Get player choice on fight
     {
         // Ask the player to choose among available actions
-        ExecuteBattleAction(Game.Instance.ProcessChoice(GetBattleActions(), "Choose your action:"), opponent);
+        ExecuteBattleAction(Utils.ProcessChoice(GetBattleActions(), "Choose your action:"), opponent);
     }
     public void ShowStatus()
     {
@@ -100,7 +138,7 @@ public class MyCharacter : Character
             status += "\n" + slot.ToString() + " => " + equipment[slot].ToString() + equipment[slot].PrintHealth;
         Utils.Tale(status);
 
-        switch (Game.Instance.ProcessChoice(new string[]
+        switch (Utils.ProcessChoice(new string[]
         {
             "Change Equipment",
             "Back"
@@ -178,7 +216,7 @@ public class MyCharacter : Character
         if (potions.Count >= 1)
         {
             string[] choices = potions.ConvertAll(x => x.Name).ToArray();
-            int choice = Game.Instance.ProcessChoice(choices);
+            int choice = Utils.ProcessChoice(choices);
             Consumable chosenConsumable = potions[choice];
             base.UseConsumable(chosenConsumable);
             RemoveFromInventory(chosenConsumable);
@@ -187,11 +225,10 @@ public class MyCharacter : Character
             Utils.Tale("There are no Potions in your inventory...");
     }
 
-    public override void Equip(Equipment newEquip, bool silent = false)
+    public override void Equip(Equipment newEquip)
     {
-        base.Equip(newEquip, silent);
-        if (!silent)
-            Utils.Tale("Equipped " + newEquip.Name);
+        base.Equip(newEquip);
+        Utils.Tale("Equipped " + newEquip.Name);
     }
 
     public override void TakeDamage(int damage, string description = "")
@@ -204,6 +241,114 @@ public class MyCharacter : Character
     {
         base.UseConsumable(consumable);
         Utils.Tale(LogAction("drink") + " " + consumable.Name);
+    }
+
+    public override bool AddToInventory(Item item)
+    {
+        bool added = base.AddToInventory(item);
+        if (added)
+            Utils.Tale(item.Name + " added to the inventory.");
+        else
+        {
+            Utils.Tale("You cannot take " + item.Name + ": inventory is full.");
+            switch (Utils.ProcessChoice
+                    (new string[] { "YES", "NO" },
+                    "Drop an item to free space?"))
+                {
+                    case 0:
+                    {
+                        bool dropped = AskDropItem();
+                        if (dropped) {return AddToInventory(item);}
+                        break;
+                    }
+                    
+                    case 1: break;
+                }
+        }
+
+        return added;
+    }
+
+    public override bool EquipFromInventory(Equipment newEquip)
+    {
+        bool equipped = base.EquipFromInventory(newEquip);
+        if (!equipped)
+            Utils.Tale("Cannot equip " + newEquip.Name + ": not in Inventory");
+        return equipped;
+    }
+
+    bool AskDropItem()
+    {
+        List<string> choices = InventoryNames;
+        choices.Add("Back");
+        int choice = Utils.ProcessChoice(choices.ToArray(),
+            "Which item do you want to drop?");
+        if (choice != choices.Count - 1)
+        {
+            Item droppingItem = inventory[choice];
+            RemoveFromInventory(droppingItem);
+            Utils.Tale("Dropped " + droppingItem.Name);
+            return true;
+        }
+        else return false;
+    }
+
+    // Process choices to change equipped items
+    protected void ChangeEquipment()
+    {
+        if (EquippableSlots.Length < 1)
+        {
+            Utils.Tale("You have no equippable items in your inventory.");
+            return;
+        }
+
+        int chosenSlot = Utils.ProcessChoice(EquippableSlotsNames.ToArray());
+        List<Equipment> equipsToChoose = GetEquipmentFromInventory(EquippableSlots[chosenSlot]);
+        int chosenEquip = Utils.ProcessChoice(equipsToChoose.ConvertAll(x => x.Name).ToArray());
+        EquipFromInventory(equipsToChoose[chosenEquip]);
+    }
+
+    ItemType ChooseItemFromList<ItemType>(List<ItemType> availableItems) where ItemType : Item
+    {
+        int choice = Utils.ProcessChoice(availableItems.ConvertAll(x => x.Name).ToArray());
+        return availableItems[choice];
+    }
+
+        // Find equipment and ask what to do
+    public virtual void PickUpEquip(Equipment newEquip)
+    {
+        foreach (Equipment equip in AllEquipment)
+            if (equip.Name == newEquip.Name)
+            {
+                // equip.Repair();
+                Utils.Tale("Replaced " + newEquip.Name + " with a new one.");
+
+                if (equipment.ContainsValue(equip))
+                    return; // In this case, there's no need to ask to equip it
+            }
+        if (equipment.ContainsKey(newEquip.RequiredSlot))
+        {
+            switch (Utils.ProcessChoice
+                (new string[] { "YES", "NO" },
+                "Replace " + equipment[newEquip.RequiredSlot] + " with " + newEquip.Name + "?"))
+            {
+                case 0:
+                    AddToInventory(equipment[newEquip.RequiredSlot]);
+                    Equip(newEquip);
+                    break;
+                case 1: break;
+            }
+        }
+        else
+        {
+            switch (Utils.ProcessChoice
+                (new string[] { "YES", "NO" },
+                "Equip the " + newEquip.Name + "?"))
+            {
+                case 0: Equip(newEquip); break;
+                case 1: AddToInventory(newEquip); break;
+            }
+        }
     }
 
 
@@ -239,7 +384,7 @@ public abstract class Enemy : MyCharacter
     {
         if (equip != null)
             foreach (KeyValuePair<EquipSlot, Equipment> e in equip)
-                Equip(e.Value, silent: true);
+                Equip(e.Value);
         //else
         //    equipment[EquipSlot.Weapon] = NaturalWeapon;
 
@@ -755,18 +900,18 @@ class MyGame : Game
         {
             Item item = Activator.CreateInstance(Type.GetType(itemData.Type)) as Item;
             item.Uses = itemData.Uses;
-            Player.AddToInventory(item, silent: true);
+            Player.AddToInventory(item);
         }
         foreach (Item.SaveData equipData in saveGame.PlayerData.Equipment)
         {
             Equipment equip = Activator.CreateInstance(Type.GetType(equipData.Type)) as Equipment;
             equip.Uses = equipData.Uses;
-            Player.Equip(equip, silent: true);
+            Player.Equip(equip);
         }
         foreach (Skill.SaveData spellData in saveGame.PlayerData.Spellbook)
         {
             Spell spell = Activator.CreateInstance(Type.GetType(spellData.Type)) as Spell;
-            myPlayer.LearnSpell(spell, silent: true);
+            myPlayer.LearnSpell(spell);
         }        
     }
 
@@ -805,13 +950,13 @@ class MyGame : Game
         myPlayer.Equip(new BlueVest());
         myPlayer.LearnSpell(new FireBall());
         //myPlayer.LearnSpell(new Meteor());
-        myPlayer.AddToInventory(new Potion(), silent: true);
-        myPlayer.AddToInventory(new Potion(), silent: true);
-        myPlayer.AddToInventory(new Elixir(), silent: true);
-        //myPlayer.AddToInventory(new Potion(), silent: true);
-        //myPlayer.AddToInventory(new Potion(), silent: true);
-        //myPlayer.AddToInventory(new Potion(), silent: true);
-        myPlayer.AddToInventory(new ThunderBlade(), silent: true);
+        myPlayer.AddToInventory(new Potion());
+        myPlayer.AddToInventory(new Potion());
+        myPlayer.AddToInventory(new Elixir());
+        //myPlayer.AddToInventory(new Potion());
+        //myPlayer.AddToInventory(new Potion());
+        //myPlayer.AddToInventory(new Potion());
+        myPlayer.AddToInventory(new ThunderBlade());
 
         // Test enemy
         //Enemy testEnemy = new Goblin(new Dictionary<Character.EquipSlot, Equipment>()
@@ -851,7 +996,7 @@ class MyGame : Game
     void UpgradeStat()
     {
         Utils.Tale("What do you want to improve?");
-        switch (ProcessChoice(new string[]
+        switch (Utils.ProcessChoice(new string[]
             {
                 "Attack",
                 "Defense",
@@ -872,7 +1017,7 @@ class MyGame : Game
     {
     StartMenu:
         Utils.Tale("Welcome to this Text Role-Playing Game!");
-        switch (ProcessChoice(new string[]
+        switch (Utils.ProcessChoice(new string[]
         {
             "New game",
             "Continue",
@@ -886,7 +1031,7 @@ class MyGame : Game
                 {
                     Utils.Tale("There's already a save file. Do you want to delete it and start a new game?");
                     Utils.Tale("If you say yes, you will lose your past game progress!");
-                    switch (ProcessChoice(new string[]
+                    switch (Utils.ProcessChoice(new string[]
                     {
                         "YES",
                         "NO"
@@ -928,7 +1073,7 @@ class MyGame : Game
         ////////////////////////////////////////////////
         // SETUP myPlayer
         ////////////////////////////////////////////////  
-        myPlayer.Equip(new RustySword(), silent: true);
+        myPlayer.Equip(new RustySword());
         //myPlayer.LearnSpell(new FireBall());
         myPlayer.MaxManaPoints.SetBaseValue(3);
         myPlayer.CurrentManaPoints = 2;
@@ -972,7 +1117,7 @@ class MyGame : Game
             Utils.Tale("You find yourself inside the Four Graves Inn. " +
                 "There is a quest board in front of you.");
 
-            switch (ProcessChoice(new string[]
+            switch (Utils.ProcessChoice(new string[]
             {                
                 "View your status",
                 "Rest",
@@ -994,7 +1139,7 @@ class MyGame : Game
         {
             Utils.Tale("You look at the Inn's Quest Board:");
 
-            switch (ProcessChoice(new string[]
+            switch (Utils.ProcessChoice(new string[]
             {
                 "Back",
                 "Rescue a girl",
@@ -1016,7 +1161,7 @@ class MyGame : Game
             Utils.Tale("You look at the face of a middle-aged man, with great mustaches and a bald head.");
             Utils.Tale("INNKEEPER: Well, if you're searching for a job, there's that woman crying alone on that table. No one's gonna help her and... I honestly couldn't blame them.");
             Utils.Tale("INNKEEPER: It's also written on the quest board");
-            switch (ProcessChoice(new string[]
+            switch (Utils.ProcessChoice(new string[]
             {
                 "Back",
                 "Approach the woman"
@@ -1037,7 +1182,7 @@ class MyGame : Game
             Utils.Tale("WOMAN: Please save my daughter!");
             Utils.Tale("WOMAN: She suddenly disappeared... But I believe she was kidnapped but some goblin and taken to Cave Terror!");
 
-            switch (ProcessChoice(new string[]
+            switch (Utils.ProcessChoice(new string[]
             {
                 "Back",
                 "Rescue her daughter",
@@ -1054,7 +1199,7 @@ class MyGame : Game
             Utils.Tale("WOMAN: Those goblins are horrible creatures... I don't want to think what they could have done to my daughter!");
             Utils.Tale("WOMAN: PLEASE SAVE HER!");
 
-            switch (ProcessChoice(new string[]
+            switch (Utils.ProcessChoice(new string[]
             {
                 "Back",
                 "Rescue her daughter"
@@ -1072,7 +1217,7 @@ class MyGame : Game
         {
             achievements.Add("Reckless novice");
             Utils.Tale("You are yet too weak for this quest.");
-            switch (ProcessChoice(new string[] { "Back" })) { case 0: return "Quest Board"; }
+            switch (Utils.ProcessChoice(new string[] { "Back" })) { case 0: return "Quest Board"; }
             return "";
         }));
 
@@ -1087,7 +1232,7 @@ class MyGame : Game
             Utils.Tale("JUNO: Remember Kros, you have half Kuraktai blood boiling in your veins!");
             Utils.Tale("JUNO: Should you find yourself great danger, you can use that spell I taught you. Do you remember its name and how to cast it?");
 
-            switch (ProcessChoice(new string[]
+            switch (Utils.ProcessChoice(new string[]
             {
                 "Yes",
                 "No"
@@ -1115,7 +1260,7 @@ class MyGame : Game
 
         AddScene(new Scene("Cave Terror", () =>
         {
-            switch (ProcessChoice(new string[]
+            switch (Utils.ProcessChoice(new string[]
             {
                 "Go back",
                 "Move on"
@@ -1139,7 +1284,7 @@ class MyGame : Game
             Utils.Tale("Leaving behind the body of the dead Goblin, you move your steps onward...");
             Utils.Tale("The path now splits into two directions.");
 
-            switch (ProcessChoice(new string[]
+            switch (Utils.ProcessChoice(new string[]
             {
                 "Go Right",
                 "Go Left"
@@ -1335,7 +1480,7 @@ class MyGame : Game
             Utils.Tale("PRIESTESS: Your destiny unfolds, Kros.");
             Utils.Tale("KAZUTO: I see you don't have much of an equipment.");
             Utils.Tale("KAZUTO: Here, take this sword. It's Naga craftmanship.");
-            myPlayer.FindEquipment(new Katana());
+            myPlayer.PickUpEquip(new Katana());
             Utils.Tale("KAZUTO: And these medicines too.");
             myPlayer.AddToInventory(new Potion());
             myPlayer.AddToInventory(new Potion());
@@ -1358,7 +1503,7 @@ class MyGame : Game
             Save(SavePath);
             Utils.Tale("More than 20 human warriors surround your group.");
 
-            switch (ProcessChoice(new string[]
+            switch (Utils.ProcessChoice(new string[]
             {
                 "Flee",
                 "Stand"
@@ -1386,7 +1531,7 @@ class MyGame : Game
                         { Character.EquipSlot.Body, new LeatherArmor() },
                     }));
                     Utils.Tale("The enemy dropped a Hand Axe!");
-                    myPlayer.FindEquipment(new HandAxe());
+                    myPlayer.PickUpEquip(new HandAxe());
                     Battle(new Soldier(new Dictionary<Character.EquipSlot, Equipment>()
                     {
                         { Character.EquipSlot.Weapon, new ShortSpear() },
@@ -1485,5 +1630,9 @@ class Program
     static void Main(string[] args)
     {      
         new MyGame().Run();
+
+        Utils.Tale("GAME OVER");
+        Utils.Tale("PRESS A KEY TO CLOSE THE GAME");
+        Utils.WaitInput();
     }
 }

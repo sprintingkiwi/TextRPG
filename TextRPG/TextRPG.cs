@@ -381,7 +381,7 @@ namespace TextRPG
             return equipment[slot];
         }
 
-        public virtual void Equip(Equipment newEquip, bool silent = false)
+        public virtual void Equip(Equipment newEquip)
         {
             if (equipment.ContainsKey(newEquip.RequiredSlot))
                 equipment[newEquip.RequiredSlot] = newEquip;
@@ -391,7 +391,7 @@ namespace TextRPG
             newEquip.OnEquip(this);            
         }
 
-        public virtual void UnEquip(Equipment newEquip, bool silent = false)
+        public virtual void UnEquip(Equipment newEquip)
         {
             equipment[newEquip.RequiredSlot].OnUnequip(this);
 
@@ -439,25 +439,11 @@ namespace TextRPG
         public List<string> EquippableSlotsNames { get { return EquippableSlots.ToList().ConvertAll(x => x.ToString()); } }
 
 
-        public void AddToInventory(Item item, bool silent = false)
+        public virtual bool AddToInventory(Item item)
         {
             if (inventory.Count < inventoryCapability)
-            {
-                inventory.Add(item);
-                if (!silent)
-                    Game.Instance.Tale(item.Name + " added to the inventory.");
-            }
-            else
-            {
-                Game.Instance.Tale("You cannot take " + item.Name + ": inventory is full.");
-                switch (Game.Instance.ProcessChoice
-                    (new string[] { "YES", "NO" },
-                    "Drop an item to free space?"))
-                {
-                    case 0: AskDropItem(); break;
-                    case 1: break;
-                }
-            }
+            { inventory.Add(item); return true; }
+            else return false;
         }
 
         public bool RemoveFromInventory(Item item)
@@ -470,20 +456,6 @@ namespace TextRPG
             }
             else
                 return false;
-        }
-
-        protected void AskDropItem()
-        {
-            List<string> choices = InventoryNames;
-            choices.Add("Back");
-            int choice = Game.Instance.ProcessChoice(choices.ToArray(),
-                "Which item do you want to drop?");
-            if (choice != choices.Count - 1)
-            {
-                Item droppingItem = inventory[choice];
-                RemoveFromInventory(droppingItem);
-                Game.Instance.Tale("Dropped " + droppingItem.Name);
-            }
         }
 
         public List<itemType> GetItemsFromInventory<itemType>() where itemType : Item
@@ -524,18 +496,12 @@ namespace TextRPG
             return null;
         }
 
-        public ItemType ChooseItemFromList<ItemType>(List<ItemType> availableItems) where ItemType : Item
-        {
-            int choice = Game.Instance.ProcessChoice(availableItems.ConvertAll(x => x.Name).ToArray());
-            return availableItems[choice];
-        }
-
-        protected void EquipFromInventory(Equipment newEquip)
-        {
+        public virtual bool EquipFromInventory(Equipment newEquip)
+        {            
+            
             if (!inventory.Contains(newEquip))
             {
-                Game.Instance.Tale("Cannot equip " + newEquip.Name + ": not in Inventory");
-                return;
+                return false;
             }
 
             RemoveFromInventory(newEquip);
@@ -543,63 +509,11 @@ namespace TextRPG
             {
                 Equipment oldEquip = equipment[newEquip.RequiredSlot];
                 AddToInventory(oldEquip);
-                UnEquip(oldEquip, silent: true);
+                UnEquip(oldEquip);
             }
             Equip(newEquip);
+            return true;
         }
-
-        // Find equipment and ask what to do
-        public virtual void FindEquipment(Equipment newEquip)
-        {
-            foreach (Equipment equip in AllEquipment)
-                if (equip.Name == newEquip.Name)
-                {
-                    equip.Repair();
-                    Game.Instance.Tale("Replaced " + newEquip.Name + " with a new one.");
-
-                    if (equipment.ContainsValue(equip))
-                        return; // In this case, there's no need to ask to equip it
-                }
-            if (equipment.ContainsKey(newEquip.RequiredSlot))
-            {
-                switch (Game.Instance.ProcessChoice
-                    (new string[] { "YES", "NO" },
-                    "Replace " + equipment[newEquip.RequiredSlot] + " with " + newEquip.Name + "?"))
-                {
-                    case 0:
-                        AddToInventory(equipment[newEquip.RequiredSlot]);
-                        Equip(newEquip);
-                        break;
-                    case 1: break;
-                }
-            }
-            else
-            {
-                switch (Game.Instance.ProcessChoice
-                    (new string[] { "YES", "NO" },
-                    "Equip the " + newEquip.Name + "?"))
-                {
-                    case 0: Equip(newEquip); break;
-                    case 1: AddToInventory(newEquip); break;
-                }
-            }
-        }
-
-        // Process choices to change equipped items
-        protected void ChangeEquipment()
-        {
-            if (EquippableSlots.Length < 1)
-            {
-                Game.Instance.Tale("You have no equippable items in your inventory.");
-                return;
-            }
-
-            int chosenSlot = Game.Instance.ProcessChoice(EquippableSlotsNames.ToArray());
-            List<Equipment> equipsToChoose = GetEquipmentFromInventory(EquippableSlots[chosenSlot]);
-            int chosenEquip = Game.Instance.ProcessChoice(equipsToChoose.ConvertAll(x => x.Name).ToArray());
-            EquipFromInventory(equipsToChoose[chosenEquip]);
-        }
-
 
         [System.Serializable]
         public class SaveData
@@ -800,42 +714,6 @@ namespace TextRPG
             Instance = this;
         }
 
-        public virtual int ProcessChoice(string[] choices, string prompt = "")
-        {
-            int InvalidInput()
-            {
-                Tale("Invalid input...", stop: false);
-                return ProcessChoice(choices);
-            }
-
-            string choiceOutput = "";
-            for (int i = 0; i < choices.Length; i++)
-            {
-                choiceOutput += (i + 1).ToString() + ": " + choices[i] + "\n"; // PS: Choices start from 1
-            }
-
-            if (prompt != "") { prompt = "\n" + prompt; }
-            Console.Write(prompt + "\n");
-            Console.WriteLine(choiceOutput);
-            string answer = WaitInput();
-            int parsedAnswer;
-            if (int.TryParse(answer, out parsedAnswer))
-            {
-                parsedAnswer -= 1; // Choices start from 1
-                if (parsedAnswer < 0 || parsedAnswer >= choices.Length)
-                {
-                    return InvalidInput();
-                }
-                else
-                {
-                    return parsedAnswer;
-                }
-            }
-            else
-            {
-                return InvalidInput();
-            }
-        }
 
         [System.Serializable]
         public class SaveData
@@ -911,10 +789,6 @@ namespace TextRPG
             {
                 sceneToLoad = PlayScene(sceneToLoad);
             }
-
-            Tale("GAME OVER");
-            Tale("PRESS A KEY TO CLOSE THE GAME");
-            WaitInput();
         }
     }
     #endregion
