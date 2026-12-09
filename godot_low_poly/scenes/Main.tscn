@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://bwwspopbnt8qc"]
+
+[ext_resource type="Script" uid="uid://dtuk3guf5ihke" path="res://scripts/Main.cs" id="1_elqb8"]
+[ext_resource type="PackedScene" uid="uid://b8d5job0x0w0o" path="res://scenes/Player.tscn" id="2_rvslj"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wg5og"]
+size = Vector3(20, 1, 20)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rvslj"]
+size = Vector3(20, 1, 20)
+
+[node name="Node3D" type="Node3D" unique_id=117685039]
+script = ExtResource("1_elqb8")
+
+[node name="Player" parent="." unique_id=1357065258 instance=ExtResource("2_rvslj")]
+
+[node name="Ground" type="StaticBody3D" parent="." unique_id=1860173175]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.3686807, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground" unique_id=35370433]
+shape = SubResource("BoxShape3D_wg5og")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground" unique_id=703020873]
+mesh = SubResource("BoxMesh_rvslj")

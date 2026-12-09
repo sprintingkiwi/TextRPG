@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://b8d5job0x0w0o"]
+
+[ext_resource type="Script" uid="uid://b2ppuu7ub341r" path="res://scripts/PlayerController.cs" id="1_v6fml"]
+[ext_resource type="PackedScene" uid="uid://tmp82m5ubo0f" path="res://assets/models/characters/SM_Woman_Zombie.fbx" id="2_v6fml"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_wg5og"]
+
+[node name="Player" type="CharacterBody3D" unique_id=1357065258]
+script = ExtResource("1_v6fml")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1868728038]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04578215, 0)
+shape = SubResource("CapsuleShape3D_wg5og")
+
+[node name="Model" parent="." unique_id=620486081 instance=ExtResource("2_v6fml")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, -0.7771976, 0)
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1888965666]
+transform = Transform3D(1, 0, 0, 0, 0.8660254, 0.5, 0, -0.5, 0.8660254, 0, 1.7379305, 1.5398161)
