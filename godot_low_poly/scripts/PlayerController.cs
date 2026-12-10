@@ -3,12 +3,21 @@ using System;
 
 public partial class PlayerController : CharacterBody3D
 {
+	// In EDITOR
 	[Export] public string[] loopAnimations;
+
+
+	// Istanza del Character per dati RPG
+	public PlayerCharacter Character {get;} = new PlayerCharacter();
+	
+
+	// Privati
 	private const float Speed = 4.0f;
 	private const float TurnSpeed = 2.5f;
 	private const float Gravity = 9.8f;
 	private AnimationPlayer _animationPlayer = null!;
 	private string _currentAnimation = "";
+
 
 
 	// Called when the node enters the scene tree for the first time.
