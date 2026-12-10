@@ -2,3 +2,5 @@
 .godot/
 /android/
 *.fbx
+*.glb
+assets/
