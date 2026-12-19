@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 
 namespace TextRPG
 {
@@ -538,112 +539,24 @@ namespace TextRPG
 
 
     #region Party
-    public class Party// : IGameObject
+    public class Party
     {
-        public Character[] Members { get; }
+        public List<Character> Members = new List<Character>();
 
         public string Name { get; set; }
+        public int maxPartyMembers { get; set; }
 
-        public Party(Character[] members, string name = "")
+        public Party(List<Character> members, string name = "")
         {
             Members = members;
             Name = name;
         }
 
-
-    }
-    #endregion
-
-
-    #region Battle
-    public class Battle
-    {
-        Character Char1 { get; }
-        Character Char2 { get; }
-
-        public Battle(Character char1, Character char2)
+        public bool AddMember(Character newMember)
         {
-            Char1 = char1; Char2 = char2;
-        }
-
-        public enum BattleOutcome { Continue, Win, Lose }
-
-        public Character SingleFight()
-        {
-
-            //BattleOutcome outcome = BattleOutcome.Continue;
-            //BattleOutcome CheckOutcome()
-            //{
-            //    if (char1.CurrentHP <= 0) { return BattleOutcome.Lose; }
-            //    else if (char2.CurrentHP <= 0) { return BattleOutcome.Win; }
-            //    else { return BattleOutcome.Continue; }
-            //}
-            Character CheckOutcome()
-            {
-                if (Char1.CurrentHP <= 0) { return Char2; }
-                else if (Char2.CurrentHP <= 0) { return Char1; }
-                else { return null; }
-            }
-
-            // Fight
-            Character winner = null;
-            bool turn = Char1.Speed.Value >= Char2.Speed.Value;
-            while (winner == null)
-            {
-                if (turn)
-                {
-                    Char1.ChooseBattleAction(Char2);
-                    winner = CheckOutcome();
-                    //Game.Instance.Tale(enemy.ShowStatus());
-                    //outcome = CheckOutcome();
-                }
-                else
-                {
-                    Char2.ChooseBattleAction(Char1);
-                    winner = CheckOutcome();
-                    //Game.Instance.Tale(ShowStatus());
-                    //outcome = CheckOutcome();
-                }
-                turn = !turn;
-            }
-            //if (callback != null) callback(Char1, Char2);
-            //if (callback == null)
-            //    return ManageBattleOutcome(outcome, char2);
-            //else
-            //    return callback(outcome, char2);
-
-            return winner;
-        }
-
-        //public virtual Character ManageBattleOutcome(BattleOutcome outcome, Enemy enemy)
-        //{
-        //    if (outcome == BattleOutcome.Win)
-        //        return this;
-        //    else
-        //        return enemy;
-        //}
-    }
-    #endregion
-
-
-    #region Scenes
-    ////////////////////////////////////////////////
-    // SCENES
-    ////////////////////////////////////////////////
-    public class Scene
-    {
-        public readonly string title;
-        private readonly Func<string> func;
-
-        public Scene(string title, Func<string> func)
-        {
-            this.title = title;
-            this.func = func;
-        }
-
-        public string Run()
-        {
-            return func();
+            if (Members.Count() < maxPartyMembers)
+            { Members.Add(newMember); return true; }
+            else return false;
         }
     }
     #endregion
@@ -692,102 +605,5 @@ namespace TextRPG
     #endregion
 
 
-    #region Game
-    ////////////////////////////////////////////////
-    // GAME
-    ////////////////////////////////////////////////
-    public abstract class Game
-    {
-        public static Game Instance;
 
-        protected bool gameOver = false;
-        protected readonly SortedList<string, Scene> scenes = new SortedList<string, Scene>();  // List of all scenes
-        protected string sceneToLoad;
-        protected List<string> achievements = new List<string>();
-
-        public virtual string SavePath => "SaveGame.json";
-        //protected abstract Character Player { get; }
-        protected abstract string StartScene { get; }
-
-        public Game()
-        {
-            Instance = this;
-        }
-
-
-        [System.Serializable]
-        public class SaveData
-        {
-            public string SceneToLoad { get; set; }
-            public List<string> Achievements { get; set; }
-        }
-
-        public virtual SaveData GetSaveData()
-        {
-            return new SaveData()
-            {
-                SceneToLoad = sceneToLoad,
-                Achievements = achievements
-            };
-        }
-
-        protected abstract void Save(string fileName);
-        //{
-        //    string jsonString = JsonSerializer.Serialize(new SaveData()
-        //    {
-        //        SceneToLoad = sceneToLoad,
-        //        Achievements = achievements,
-        //        //PlayerData = Player.GetSaveData()
-        //    });
-        //    File.WriteAllText(fileName, jsonString);
-        //}
-
-        protected abstract void Load(string fileName);
-        //{
-        //    string jsonString = File.ReadAllText(fileName);
-        //    SaveData saveGame = JsonSerializer.Deserialize<SaveData>(jsonString);
-        //    sceneToLoad = saveGame.SceneToLoad;
-        //    achievements = saveGame.Achievements;
-        //}
-
-        protected void AddScene(Scene scene)
-        {
-            if (scenes.ContainsKey(scene.title))
-                throw new Exception("Cannot add two scenes with the same title");
-
-            scenes.Add(scene.title, scene);
-        }
-
-        protected string PlayScene(string title)
-        {
-            if (scenes.ContainsKey(title))
-            {
-                //Save(SavePath);
-                return scenes[title].Run();
-            }
-            else
-            {
-                throw new InvalidOperationException("Scene '" + title + "' not found");
-            }
-        }
-
-        protected abstract void MainMenu();
-        protected abstract void Initialize();
-        protected abstract void CreateScenes();
-
-        public virtual void Run()
-        {
-            MainMenu();
-            CreateScenes();
-
-            //////////////////////////////////////////////
-            // MAIN LOOP
-            //////////////////////////////////////////////
-            while (!gameOver)
-            {
-                sceneToLoad = PlayScene(sceneToLoad);
-            }
-        }
-    }
-    #endregion
 }

@@ -13,61 +13,61 @@ using System.ComponentModel;
 public static class Utils
 {
     public static void Tale(string text, bool stop = true, bool progressive = true)
-        {
-            if (progressive)
-                foreach (char c in text)
-                {
-                    Console.Write(c);
-                    Thread.Sleep(3);
-                }
-            else
-                Console.Write(text);
+    {
+        if (progressive)
+            foreach (char c in text)
+            {
+                Console.Write(c);
+                Thread.Sleep(3);
+            }
+        else
+            Console.Write(text);
 
-            if (stop) { WaitInput(); }
-            else { Console.Write("\n"); }
-        }
+        if (stop) { WaitInput(); }
+        else { Console.Write("\n"); }
+    }
 
     public static string WaitInput()
-        {
-            return Console.ReadLine();
-        }
+    {
+        return Console.ReadLine();
+    }
 
     public static int ProcessChoice(string[] choices, string prompt = "")
+    {
+        int InvalidInput()
         {
-            int InvalidInput()
-            {
-                Tale("Invalid input...", stop: false);
-                return Utils.ProcessChoice(choices);
-            }
+            Tale("Invalid input...", stop: false);
+            return Utils.ProcessChoice(choices);
+        }
 
-            string choiceOutput = "";
-            for (int i = 0; i < choices.Length; i++)
-            {
-                choiceOutput += (i + 1).ToString() + ": " + choices[i] + "\n"; // PS: Choices start from 1
-            }
+        string choiceOutput = "";
+        for (int i = 0; i < choices.Length; i++)
+        {
+            choiceOutput += (i + 1).ToString() + ": " + choices[i] + "\n"; // PS: Choices start from 1
+        }
 
-            if (prompt != "") { prompt = "\n" + prompt; }
-            Console.Write(prompt + "\n");
-            Console.WriteLine(choiceOutput);
-            string answer = WaitInput();
-            int parsedAnswer;
-            if (int.TryParse(answer, out parsedAnswer))
-            {
-                parsedAnswer -= 1; // Choices start from 1
-                if (parsedAnswer < 0 || parsedAnswer >= choices.Length)
-                {
-                    return InvalidInput();
-                }
-                else
-                {
-                    return parsedAnswer;
-                }
-            }
-            else
+        if (prompt != "") { prompt = "\n" + prompt; }
+        Console.Write(prompt + "\n");
+        Console.WriteLine(choiceOutput);
+        string answer = WaitInput();
+        int parsedAnswer;
+        if (int.TryParse(answer, out parsedAnswer))
+        {
+            parsedAnswer -= 1; // Choices start from 1
+            if (parsedAnswer < 0 || parsedAnswer >= choices.Length)
             {
                 return InvalidInput();
             }
+            else
+            {
+                return parsedAnswer;
+            }
         }
+        else
+        {
+            return InvalidInput();
+        }
+    }
 }
 #endregion
 
@@ -170,7 +170,7 @@ public class MyCharacter : Character
                     Equipment e = ChooseItemFromList(GetEquipmentFromInventory(EquipSlot.Weapon));
                     EquipFromInventory(e);
                     Utils.Tale("Equipped " + e.Name);
-                }                    
+                }
                 else
                     Utils.Tale("You don't have any weapon in your inventory.");
                 break;
@@ -250,16 +250,16 @@ public class MyCharacter : Character
             switch (Utils.ProcessChoice
                     (new string[] { "YES", "NO" },
                     "Drop an item to free space?"))
-                {
-                    case 0:
+            {
+                case 0:
                     {
                         bool dropped = AskDropItem();
-                        if (dropped) {return AddToInventory(item);}
+                        if (dropped) { return AddToInventory(item); }
                         break;
                     }
-                    
-                    case 1: break;
-                }
+
+                case 1: break;
+            }
         }
 
         return added;
@@ -310,7 +310,7 @@ public class MyCharacter : Character
         return availableItems[choice];
     }
 
-        // Find equipment and ask what to do
+    // Find equipment and ask what to do
     public virtual void PickUpEquip(Equipment newEquip)
     {
         foreach (Equipment equip in AllEquipment)
@@ -368,7 +368,7 @@ public class MyCharacter : Character
 
             // Adding game-specific character informations
             Spellbook = Spellbook.ConvertAll(x => x.GetSaveData()),
-            CurrentMana = CurrentManaPoints            
+            CurrentMana = CurrentManaPoints
         };
     }
 
@@ -507,7 +507,7 @@ public class GiantWasp : Enemy
 #region MyActions
 public class WeaponAttack : Skill
 {
-    
+
     public override string Name => "Weapon Attack";
 
     public override void Effect(Character user, Character target)
@@ -535,7 +535,7 @@ public class WeaponAttack : Skill
             target.OnGetHit(damage);
             weapon.OnHit(user, target);
             bool useOutcome = weapon.Use(user);
-            if (useOutcome) { Utils.Tale(Name + " is broken.");}           
+            if (useOutcome) { Utils.Tale(Name + " is broken."); }
 
         }
         else { Utils.Tale("The attack misses..."); }
@@ -849,6 +849,132 @@ public class Elixir : Potion
 }
 #endregion
 
+#region Battle
+public class Battle
+{
+    Character Char1 { get; }
+    Character Char2 { get; }
+
+    public Battle(Character char1, Character char2)
+    {
+        Char1 = char1; Char2 = char2;
+    }
+
+    public enum BattleOutcome { Continue, Win, Lose }
+
+    public Character SingleFight()
+    {
+        Character CheckOutcome()
+        {
+            if (Char1.CurrentHP <= 0) { return Char2; }
+            else if (Char2.CurrentHP <= 0) { return Char1; }
+            else { return null; }
+        }
+
+        // Fight
+        Character winner = null;
+        bool turn = Char1.Speed.Value >= Char2.Speed.Value;
+        while (winner == null)
+        {
+            if (turn)
+            {
+                Char1.ChooseBattleAction(Char2);
+                winner = CheckOutcome();
+            }
+            else
+            {
+                Char2.ChooseBattleAction(Char1);
+                winner = CheckOutcome();
+            }
+            turn = !turn;
+        }
+        return winner;
+    }
+}
+#endregion
+
+#region Scenes
+////////////////////////////////////////////////
+// SCENES
+////////////////////////////////////////////////
+public class Scene
+{
+    public readonly string title;
+    private readonly Func<string> func;
+
+    public Scene(string title, Func<string> func)
+    {
+        this.title = title;
+        this.func = func;
+    }
+
+    public string Run()
+    {
+        return func();
+    }
+}
+#endregion
+
+#region Game
+////////////////////////////////////////////////
+// GAME
+////////////////////////////////////////////////
+public abstract class Game
+{
+    protected bool gameOver = false;
+    protected readonly SortedList<string, Scene> scenes = new SortedList<string, Scene>();  // List of all scenes
+    protected string currentScene;
+    protected List<string> achievements = new List<string>();
+
+    public virtual string SavePath => "SaveGame.json";
+    //protected abstract Character Player { get; }
+    protected abstract string StartScene { get; }
+
+
+    [System.Serializable]
+    public class SaveData
+    {
+        public string CurrentScene { get; set; }
+        public List<string> Achievements { get; set; }
+    }
+
+    public virtual SaveData GetSaveData()
+    {
+        return new SaveData()
+        {
+            CurrentScene = currentScene,
+            Achievements = achievements
+        };
+    }
+
+    protected abstract void Save(string fileName);
+
+    protected abstract void Load(string fileName);
+
+    protected void AddScene(Scene scene)
+    {
+        if (scenes.ContainsKey(scene.title))
+            throw new Exception("Cannot add two scenes with the same title");
+
+        scenes.Add(scene.title, scene);
+    }
+
+    protected string PlayScene(string title)
+    {
+        if (scenes.ContainsKey(title))
+        {
+            //Save(SavePath);
+            return scenes[title].Run();
+        }
+        else
+        {
+            throw new InvalidOperationException("Scene '" + title + "' not found");
+        }
+    }
+}
+#endregion
+
+#region MyGame
 ////////////////////////////////////////////////
 // CREATE GAME
 ////////////////////////////////////////////////
@@ -859,7 +985,7 @@ class MyGame : Game
     //protected virtual MyCharacter MyPlayer => (MyCharacter)Player;
     protected override string StartScene => "Intro"; // Should be "Intro" for game to start from the beginning; For debug purposes better change it in the savegame.json file
 
-    
+
     [System.Serializable]
     public class SaveGame
     {
@@ -884,7 +1010,7 @@ class MyGame : Game
         SaveGame saveGame = JsonSerializer.Deserialize<SaveGame>(jsonString);
 
         // Apply changes
-        sceneToLoad = saveGame.GameData.SceneToLoad;
+        currentScene = saveGame.GameData.CurrentScene;
         achievements = saveGame.GameData.Achievements;
         Player.CurrentHP = saveGame.PlayerData.CurrentHP;
         Player.CurrentManaPoints = saveGame.PlayerData.CurrentMana;
@@ -908,7 +1034,7 @@ class MyGame : Game
         {
             Spell spell = Activator.CreateInstance(Type.GetType(spellData.Type)) as Spell;
             myPlayer.LearnSpell(spell);
-        }        
+        }
     }
 
     public Character Battle(Character opponent, Action<MyCharacter, Character> onPlayerDefeat = null)
@@ -916,7 +1042,7 @@ class MyGame : Game
         Utils.Tale("Starting battle with " + opponent.Name);
         Battle currentBattle = new Battle(myPlayer, opponent);
         Character winner = currentBattle.SingleFight();
-        
+
         if (winner != myPlayer)
         {
             if (onPlayerDefeat != null)
@@ -970,7 +1096,7 @@ class MyGame : Game
         {
             Utils.Tale("YOU LOSE");
         });
-        
+
 
         // Restore new myPlayer
         myPlayer = new MyCharacter();
@@ -986,7 +1112,7 @@ class MyGame : Game
 
         // Feedback
         Utils.Tale("You have recovered your energy.");
-        Utils.Tale("You saved the game.");        
+        Utils.Tale("You saved the game.");
     }
 
     void UpgradeStat()
@@ -1009,7 +1135,7 @@ class MyGame : Game
         }
     }
 
-    protected override void MainMenu()
+    void MainMenu()
     {
     StartMenu:
         Utils.Tale("Welcome to this Text Role-Playing Game!");
@@ -1038,7 +1164,7 @@ class MyGame : Game
                     }
                 }
                 Utils.Tale("Starting new game");
-                sceneToLoad = StartScene;
+                currentScene = StartScene;
                 Initialize();
                 break;
             case 1:
@@ -1046,7 +1172,7 @@ class MyGame : Game
                 {
                     Utils.Tale("Loading saved game");
                     Load(SavePath);
-                }                
+                }
                 else
                 {
                     Utils.Tale("There's no save file to load");
@@ -1063,8 +1189,8 @@ class MyGame : Game
                 goto StartMenu;
         }
     }
-        
-    protected override void Initialize()
+
+    void Initialize()
     {
         ////////////////////////////////////////////////
         // SETUP myPlayer
@@ -1083,7 +1209,24 @@ class MyGame : Game
         //Console.WriteLine(myPlayer.stats.Length);
     }
 
-    protected override void CreateScenes()
+    public virtual void Run()
+    {
+        MainMenu();
+        CreateScenes();
+
+        //////////////////////////////////////////////
+        // MAIN LOOP
+        //////////////////////////////////////////////
+        while (!gameOver)
+        {
+            currentScene = PlayScene(currentScene);
+        }
+    }
+#endregion
+
+
+    #region Story
+    void CreateScenes()
     {
         ////////////////////////////////////////////////
         // CREATE SCENES
@@ -1091,8 +1234,8 @@ class MyGame : Game
 
         #region Prologue
         AddScene(new Scene("Intro", () =>
-        {            
-            Utils.Tale("\nPART 1: KROS\n");            
+        {
+            Utils.Tale("\nPART 1: KROS\n");
             Utils.Tale("PROLOGUE: The hood and the horns\n");
 
             Utils.Tale("You are walking on a muddy path. After a week of travel, you've finally found a place where you can rest.");
@@ -1100,11 +1243,11 @@ class MyGame : Game
             Utils.Tale("Your name is...");
             Console.WriteLine("YOU CAN EDIT YOUR NAME. LEAVE BLANK = 'Kros'");
             Player.Name = Console.ReadLine(); Utils.Tale("..." + Player.Name);
-            Utils.Tale("A gentle female voice whispers something. A voice you are well used to hear.");           
+            Utils.Tale("A gentle female voice whispers something. A voice you are well used to hear.");
             Utils.Tale("JUNO: There there, " + Player.Name + ", you'll finally eat some food and get some rest. We have the money to rent a room.");
             Utils.Tale("There's no one to be seen where the voice comes from.");
             Utils.Tale("Just a gentle breeze, moving the hood on your head...");
-            
+
             return "Four Graves Inn";
         }));
 
@@ -1114,11 +1257,11 @@ class MyGame : Game
                 "There is a quest board in front of you.");
 
             switch (Utils.ProcessChoice(new string[]
-            {                
+            {
                 "View your status",
                 "Rest",
                 "Talk with the innkeeper",
-                "Read the quest board",                
+                "Read the quest board",
             }))
             {
                 case 0: myPlayer.ShowStatus(); break;
@@ -1321,12 +1464,12 @@ class MyGame : Game
             Utils.Tale("Before her, another Goblin. As soon as you get closer, the Goblin smells you and turns to you with an angry grin on his face.");
             Utils.Tale("JUNO: Watch out Kros! This Goblin is equipped with a Spear...");
             Utils.Tale("JUNO: You should change your weapon as soon as the battle starts, or you will suffer a weapon disadvantage!");
-            
+
             Battle(new Goblin(new Dictionary<Character.EquipSlot, Equipment>()
             {
                 { Character.EquipSlot.Weapon, new ShortSpear() }
             }));
-            
+
             Utils.Tale("After the defeated Goblin exhales his last breath, you hurry to free the poor girl.");
             Utils.Tale("YOU: It's alright girl, your mother sent me here to rescue you.");
             Utils.Tale("The trembling girl stands still, confused, but also looking with a spark of curiosity that figure...");
@@ -1339,7 +1482,7 @@ class MyGame : Game
             Utils.Tale("GIRL: Air elemental?");
             Utils.Tale("YOU: We must hurry out of this place. Can you walk on your feet?");
             Utils.Tale("GIRL: Yes...");
-            Utils.Tale("JUNO: Let's move. We don't know how many Goblins could still be nearby...");           
+            Utils.Tale("JUNO: Let's move. We don't know how many Goblins could still be nearby...");
 
             Utils.Tale("As the three of you approach the much coveted exit of the cave, you suddenly feel an unsettling presence.");
             Utils.Tale("You turn back and see two red eyes glowing in that darkenss you were about to leave behind...");
@@ -1356,7 +1499,7 @@ class MyGame : Game
 
             Battle(new Wolf());
 
-            achievements.Add("Hero");                        
+            achievements.Add("Hero");
             return "After Cave Terror";
         }));
 
@@ -1521,7 +1664,7 @@ class MyGame : Game
 
                 case 1:
                     achievements.Add("Stand battle ground");
-                    Utils.Tale("Some enemy soldiers attack you!");                    
+                    Utils.Tale("Some enemy soldiers attack you!");
                     Battle(new Soldier(new Dictionary<Character.EquipSlot, Equipment>()
                     {
                         { Character.EquipSlot.Weapon, new HandAxe() },
@@ -1609,7 +1752,7 @@ class MyGame : Game
 
         AddScene(new Scene("", () =>
         {
-            Rest();            
+            Rest();
 
             Utils.Tale("");
             return "";
@@ -1636,6 +1779,7 @@ class Program
         catch (InvalidOperationException e)
         {
             Utils.Tale(e.Message);
-        }        
+        }
     }
 }
+#endregion
