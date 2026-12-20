@@ -51,14 +51,10 @@ align_rotation_with_view = Callable()
 metadata/_custom_type_script = "uid://csjccrhj5wnx7"
 
 [node name="SpotLight3D" type="SpotLight3D" parent="." unique_id=1646507938 node_paths=PackedStringArray("Player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.781473, 2.6391282)
-light_energy = 10.0
+transform = Transform3D(1, 0, 0, 0, 0.019764524, 0.9998047, 0, -0.9998047, 0.019764524, 0, 9.374238, 0)
+light_energy = 3.0
 light_size = 0.653
-spot_range = 15.028
-spot_angle = 180.0
+spot_range = 15.0
+spot_angle = 60.0
 script = ExtResource("7_lgr22")
 Player = NodePath("../Player")
-
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1156791205]
-transform = Transform3D(1, 0, 0, 0, 0.83465976, 0.550766, 0, -0.550766, 0.83465976, 0, 8.35759, 5.098528)
-visible = false
