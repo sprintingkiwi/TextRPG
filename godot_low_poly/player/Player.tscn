@@ -5,17 +5,22 @@
 [ext_resource type="PackedScene" uid="uid://dsuvjamdeys7w" path="res://assets/kaykit_skeletons/Assets/gltf/Skeleton_Axe.gltf" id="3_x8kxw"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_wg5og"]
+height = 2.5
 
 [node name="Player" type="CharacterBody3D" unique_id=1357065258]
 script = ExtResource("1_wnvi2")
 loopAnimations = PackedStringArray("Idle", "Walking_A")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1868728038]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7771004, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0950351, 0)
 shape = SubResource("CapsuleShape3D_wg5og")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1888965666]
 transform = Transform3D(1, 0, 0, 0, 0.920455, 0.39084867, 0, -0.39084867, 0.920455, 0, 4.0219016, 5.098528)
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="Camera3D" unique_id=140730106]
+transform = Transform3D(1, 0, 0, 0, 0.9835329, 0.1807296, 0, -0.1807296, 0.9835329, 0, 0, 0)
+visible = false
 
 [node name="Skeleton_Warrior" parent="." unique_id=1969030369 instance=ExtResource("2_83hs8")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
@@ -115,5 +120,12 @@ bone_idx = 13
 
 [node name="Skeleton_Axe2" parent="Skeleton_Warrior/Rig/Skeleton3D/BoneAttachment3D" unique_id=734518362 instance=ExtResource("3_x8kxw")]
 transform = Transform3D(1.0000005, 0, 0, 0, 1.0000012, 0, 0, 0, 1.0000005, 0, 0, 0)
+
+[node name="SpotLight3D" type="SpotLight3D" parent="." unique_id=462206863]
+transform = Transform3D(1, 0, 0, 0, 0.920455, 0.39084867, 0, -0.39084867, 0.920455, 0, 7.323678, 2.6081462)
+light_energy = 16.0
+light_size = 0.653
+spot_range = 15.028
+spot_angle = 59.7
 
 [editable path="Skeleton_Warrior"]
