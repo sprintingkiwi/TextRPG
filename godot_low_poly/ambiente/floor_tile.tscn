@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://pfqbkiwxc3n0"]
 
-[ext_resource type="PackedScene" uid="uid://dr5xfbmh5tgcl" path="res://assets/kaykit_halloween_bits/Assets/gltf/floor_dirt.gltf" id="1_5mwti"]
+[ext_resource type="PackedScene" uid="uid://dr5xfbmh5tgcl" path="res://addons/kaykit_halloween_bits/Assets/gltf/floor_dirt.gltf" id="1_5mwti"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wg5og"]
 size = Vector3(4, 0.5, 4)
