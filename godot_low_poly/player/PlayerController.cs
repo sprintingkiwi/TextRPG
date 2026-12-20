@@ -1,28 +1,42 @@
 using Godot;
 using System;
+using PhantomCamera;
 
 public partial class PlayerController : CharacterBody3D
 {
 	// In EDITOR
 	[Export] public string[] loopAnimations;
+	[Export] public float MouseSensitivity = 0.1f;
+	[Export] public Node3D phantomCamera;
+
 
 
 	// Istanza del Character per dati RPG
 	public PlayerCharacter Character {get;} = new PlayerCharacter();
-	
 
-	// Privati
+
+
+	// PRIVATI
+	// Animazioni e movimento player
 	private const float Speed = 4.0f;
 	private const float TurnSpeed = 2.5f;
 	private const float Gravity = 9.8f;
 	private AnimationPlayer _animationPlayer = null!;
 	private string _currentAnimation = "";
 
+	// Mouse e rotazione camera
+	private float _yawDegrees = 0.0f;
+	private PhantomCamera3D _camera;
+
 
 
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
+		Input.MouseMode = Input.MouseModeEnum.Captured;
+
+		_camera = PhantomCamera3DExtensions.AsPhantomCamera3D(phantomCamera);
+
 		_animationPlayer = GetNode<AnimationPlayer>("Skeleton_Warrior/AnimationPlayer");
 
 		foreach (string animName in loopAnimations)
@@ -32,6 +46,16 @@ public partial class PlayerController : CharacterBody3D
 		}
 
 		PlayAnimation("Idle");
+	}
+
+	public override void _UnhandledInput(InputEvent @event)
+	{
+		InputEventMouseMotion motion = @event as InputEventMouseMotion;
+		if (motion != null)
+		{
+			_yawDegrees -= motion.Relative.X * MouseSensitivity;
+			_yawDegrees = Mathf.Wrap(_yawDegrees, 0.0f, 360.0f);
+		}
 	}
 
 	private void PlayAnimation(string animationName)
@@ -51,10 +75,11 @@ public partial class PlayerController : CharacterBody3D
 
 	public override void _PhysicsProcess(double delta)
 	{
-		// RUOTA
-		float turnInput = Input.GetAxis("rotate_right", "rotate_left");
-		RotateY(turnInput * TurnSpeed * (float)delta);
-
+		// ROTAZIONE
+		// float turnInput = Input.GetAxis("rotate_right", "rotate_left");
+		// RotateY(turnInput * TurnSpeed * (float)delta);
+		Vector3 rotation = new Vector3(0.0f, _yawDegrees, 0.0f);
+		_camera.SetThirdPersonRotationDegrees(rotation);
 
 
 		// GET INPUT
@@ -82,10 +107,16 @@ public partial class PlayerController : CharacterBody3D
 		MoveAndSlide();
 
 
-		// ANIMAZIONE
+		// Gestione INPUT
 		if (forwardInput > 0.01f)
 		{
+			// animazione cammina
 			PlayAnimation("Walking_A");
+
+			// il mouse ruota camera e player assieme solo quando il player cammina
+			_camera.SetThirdPersonRotationDegrees(RotationDegrees);
+			RotationDegrees = rotation;
+
 		}
 		else if (attacco)
 		{

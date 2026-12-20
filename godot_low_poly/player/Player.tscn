@@ -15,17 +15,10 @@ loopAnimations = PackedStringArray("Idle", "Walking_A")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0950351, 0)
 shape = SubResource("CapsuleShape3D_wg5og")
 
-[node name="Camera3D" type="Camera3D" parent="." unique_id=1888965666]
-transform = Transform3D(1, 0, 0, 0, 0.920455, 0.39084867, 0, -0.39084867, 0.920455, 0, 4.0219016, 5.098528)
-
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="Camera3D" unique_id=140730106]
-transform = Transform3D(1, 0, 0, 0, 0.9835329, 0.1807296, 0, -0.1807296, 0.9835329, 0, 0, 0)
-visible = false
-
 [node name="Skeleton_Warrior" parent="." unique_id=1969030369 instance=ExtResource("2_83hs8")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 
-[node name="Skeleton3D" parent="Skeleton_Warrior/Rig" parent_id_path=PackedInt32Array(1969030369, 415747678) index="0" unique_id=184086936]
+[node name="Skeleton3D" parent="Skeleton_Warrior/Rig" parent_id_path=PackedInt32Array(1969030369, 1261211614) index="0" unique_id=2031161842]
 bones/1/position = Vector3(0, 0.39206383, 0)
 bones/1/rotation = Quaternion(-1.11122625e-10, 0.043157753, 2.5724098e-09, 0.9990683)
 bones/1/scale = Vector3(0.99999994, 1, 0.99999994)
@@ -110,7 +103,7 @@ bones/40/position = Vector3(-0.5108437, 0.78831214, 0.059736922)
 bones/40/rotation = Quaternion(-0.7582528, -1.527369e-07, 0.65196073, -1.1175871e-08)
 bones/40/scale = Vector3(1, 1.0000001, 1)
 
-[node name="head" parent="Skeleton_Warrior/Rig/Skeleton3D" index="0" unique_id=1630123952]
+[node name="head" parent="Skeleton_Warrior/Rig/Skeleton3D" index="0" unique_id=1742256508]
 transform = Transform3D(0.99972045, -1.4014349e-09, 0.023646593, 1.3934147e-09, 0.9999998, 3.5568637e-10, -0.023646593, -3.2263736e-10, 0.99972045, -4.3038546e-09, 1.2278259, 1.5739471e-15)
 
 [node name="BoneAttachment3D" type="BoneAttachment3D" parent="Skeleton_Warrior/Rig/Skeleton3D" index="10" unique_id=80957224]
@@ -127,5 +120,9 @@ light_energy = 16.0
 light_size = 0.653
 spot_range = 15.028
 spot_angle = 59.7
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=140730106]
+transform = Transform3D(1, 0, 0, 0, 0.8346597, 0.55076593, 0, -0.55076593, 0.8346597, 0, 4.0219016, 5.098528)
+visible = false
 
 [editable path="Skeleton_Warrior"]
