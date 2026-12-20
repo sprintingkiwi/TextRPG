@@ -1,7 +1,8 @@
 [gd_scene format=3 uid="uid://b8d5job0x0w0o"]
 
 [ext_resource type="Script" uid="uid://b2ppuu7ub341r" path="res://scripts/PlayerController.cs" id="1_v6fml"]
-[ext_resource type="PackedScene" uid="uid://djnmmtcuo0ofo" path="res://assets/kaykit_character_pack_skeletons/Characters/gltf/Skeleton_Warrior.glb" id="2_v6fml"]
+[ext_resource type="PackedScene" uid="uid://djnmmtcuo0ofo" path="res://assets/kaykit_skeletons/Characters/gltf/Skeleton_Warrior.glb" id="2_v6fml"]
+[ext_resource type="PackedScene" uid="uid://dsuvjamdeys7w" path="res://assets/kaykit_skeletons/Assets/gltf/Skeleton_Axe.gltf" id="3_3li8b"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_wg5og"]
 
@@ -14,7 +15,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7771004, 0)
 shape = SubResource("CapsuleShape3D_wg5og")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1888965666]
-transform = Transform3D(1, 0, 0, 0, 0.960714, 0.27754036, 0, -0.27754036, 0.960714, 0, 2.1109161, 1.8371525)
+transform = Transform3D(1, 0, 0, 0, 0.920455, 0.39084867, 0, -0.39084867, 0.920455, 0, 4.0219016, 5.098528)
 
 [node name="Skeleton_Warrior" parent="." unique_id=1969030369 instance=ExtResource("2_v6fml")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="Skeleton_Axe2" parent="." unique_id=734518362 instance=ExtResource("3_3li8b")]
+transform = Transform3D(0.08229175, 0, 0.9966083, 0, 1, 0, -0.9966083, 0, 0.08229175, 0.851297, 1.0652498, 0)
