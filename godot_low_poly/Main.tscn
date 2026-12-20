@@ -8,4 +8,4 @@
 [node name="Player" parent="." unique_id=1357065258 instance=ExtResource("2_rvslj")]
 
 [node name="Casetta" parent="." unique_id=684959250 instance=ExtResource("2_uu6xs")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.329568, 0, -5.605617)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1172142, 0, -4.2447085)

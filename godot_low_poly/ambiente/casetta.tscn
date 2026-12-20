@@ -1,7 +1,95 @@
 [gd_scene format=3 uid="uid://11eu15r6076f"]
 
 [ext_resource type="PackedScene" uid="uid://b2brij4o77062" path="res://ambiente/terreno.tscn" id="1_r50gu"]
+[ext_resource type="PackedScene" uid="uid://1l782w3np1gw" path="res://assets/kaykit_halloween_bits/Assets/gltf/fence_gate.gltf" id="2_ukxsk"]
+[ext_resource type="PackedScene" uid="uid://bq7hf52vx7yrq" path="res://assets/kaykit_halloween_bits/Assets/gltf/fence_pillar_broken.gltf" id="3_b82mr"]
+[ext_resource type="PackedScene" uid="uid://l2r1au3swq8" path="res://assets/kaykit_halloween_bits/Assets/gltf/fence.gltf" id="4_woj10"]
+[ext_resource type="PackedScene" uid="uid://dxpcr71fqy12b" path="res://assets/kaykit_halloween_bits/Assets/gltf/gravemarker_A.gltf" id="5_uw2mu"]
+[ext_resource type="PackedScene" uid="uid://bxyooy3kpapql" path="res://assets/kaykit_halloween_bits/Assets/gltf/gravestone.gltf" id="6_b01uy"]
+[ext_resource type="PackedScene" uid="uid://b85vehux7mv2n" path="res://assets/kaykit_halloween_bits/Assets/gltf/pumpkin_orange.gltf" id="7_df7tk"]
+[ext_resource type="PackedScene" uid="uid://b7p7q0br1uc8x" path="res://assets/kaykit_halloween_bits/Assets/gltf/pumpkin_orange_jackolantern.gltf" id="8_6ahvb"]
+[ext_resource type="PackedScene" uid="uid://do3cpiddg6t81" path="res://assets/kaykit_halloween_bits/Assets/gltf/pumpkin_yellow_jackolantern.gltf" id="9_2wvpa"]
+[ext_resource type="PackedScene" uid="uid://bbyv2460sy8fv" path="res://assets/kaykit_halloween_bits/Assets/gltf/skull_candle.gltf" id="10_nhw3w"]
+[ext_resource type="PackedScene" uid="uid://dradji3rsb1u4" path="res://assets/kaykit_halloween_bits/Assets/gltf/tree_dead_large_decorated.gltf" id="11_rc6v5"]
+[ext_resource type="PackedScene" uid="uid://bsx3pynaqf1ko" path="res://assets/kaykit_halloween_bits/Assets/gltf/tree_pine_orange_large.gltf" id="12_6jd36"]
+[ext_resource type="PackedScene" uid="uid://dunhlnbgfelvy" path="res://assets/kaykit_halloween_bits/Assets/gltf/path_A.gltf" id="13_m3mi3"]
+[ext_resource type="PackedScene" uid="uid://eoqrolu7eenq" path="res://assets/kaykit_halloween_bits/Assets/gltf/path_B.gltf" id="14_jowim"]
+[ext_resource type="PackedScene" uid="uid://wpci61agjxf1" path="res://assets/kaykit_halloween_bits/Assets/gltf/path_C.gltf" id="15_xjbr3"]
+[ext_resource type="PackedScene" uid="uid://ft4hp4bppvl4" path="res://assets/kaykit_halloween_bits/Assets/gltf/path_D.gltf" id="16_3qc70"]
+[ext_resource type="PackedScene" uid="uid://rdbpyndh3ere" path="res://assets/kaykit_halloween_bits/Assets/gltf/crypt.gltf" id="17_u2wgj"]
+[ext_resource type="PackedScene" uid="uid://drrvikpjx0thc" path="res://assets/kaykit_halloween_bits/Assets/gltf/coffin.gltf" id="18_uscjj"]
 
 [node name="Node3D" type="Node3D" unique_id=684959250]
 
 [node name="Terreno" parent="." unique_id=1925839193 instance=ExtResource("1_r50gu")]
+
+[node name="fence_gate2" parent="." unique_id=1161454281 instance=ExtResource("2_ukxsk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12)
+
+[node name="fence_pillar_broken2" parent="." unique_id=500936098 instance=ExtResource("3_b82mr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 12)
+
+[node name="fence2" parent="." unique_id=2084519644 instance=ExtResource("4_woj10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 12)
+
+[node name="fence5" parent="." unique_id=886304285 instance=ExtResource("4_woj10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 12)
+
+[node name="fence6" parent="." unique_id=651053694 instance=ExtResource("4_woj10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 12)
+
+[node name="fence3" parent="." unique_id=551844097 instance=ExtResource("4_woj10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 12)
+
+[node name="fence4" parent="." unique_id=1131798990 instance=ExtResource("4_woj10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 12)
+
+[node name="gravemarker_A2" parent="." unique_id=1189488009 instance=ExtResource("5_uw2mu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 4)
+
+[node name="gravestone2" parent="." unique_id=2045827469 instance=ExtResource("6_b01uy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 4)
+
+[node name="pumpkin_orange2" parent="." unique_id=2028215186 instance=ExtResource("7_df7tk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -8)
+
+[node name="pumpkin_orange_jackolantern2" parent="." unique_id=2119670686 instance=ExtResource("8_6ahvb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 8)
+
+[node name="pumpkin_yellow_jackolantern2" parent="." unique_id=209208419 instance=ExtResource("9_2wvpa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 8)
+
+[node name="skull_candle2" parent="." unique_id=262937312 instance=ExtResource("10_nhw3w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 8)
+
+[node name="tree_dead_large_decorated2" parent="." unique_id=750218848 instance=ExtResource("11_rc6v5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 8)
+
+[node name="tree_pine_orange_large2" parent="." unique_id=1467423011 instance=ExtResource("12_6jd36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 8)
+
+[node name="tree_pine_orange_large3" parent="." unique_id=775875953 instance=ExtResource("12_6jd36")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 4)
+
+[node name="path_A2" parent="." unique_id=514936381 instance=ExtResource("13_m3mi3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -4)
+
+[node name="path_B2" parent="." unique_id=578296080 instance=ExtResource("14_jowim")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 0)
+
+[node name="path_C2" parent="." unique_id=1294556769 instance=ExtResource("15_xjbr3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -4)
+
+[node name="path_D2" parent="." unique_id=650871447 instance=ExtResource("16_3qc70")]
+
+[node name="path_D3" parent="." unique_id=1226763831 instance=ExtResource("16_3qc70")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 0)
+
+[node name="path_D4" parent="." unique_id=1249006101 instance=ExtResource("16_3qc70")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 0)
+
+[node name="crypt2" parent="." unique_id=1391601450 instance=ExtResource("17_u2wgj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -8)
+
+[node name="coffin2" parent="." unique_id=1929198591 instance=ExtResource("18_uscjj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -8)
