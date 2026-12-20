@@ -59,7 +59,8 @@ public partial class PlayerController : CharacterBody3D
 
 		// GET INPUT
 		float forwardInput = Input.GetActionStrength("move_forward");
-		
+		bool attacco = Input.GetActionStrength("attacco") > 0.01f;
+
 
 		// MUOVE
 		Vector3 forward = -GlobalBasis.Z;
@@ -85,6 +86,10 @@ public partial class PlayerController : CharacterBody3D
 		if (forwardInput > 0.01f)
 		{
 			PlayAnimation("Walking_A");
+		}
+		else if (attacco)
+		{
+			PlayAnimation("1H_Melee_Attack_Slice_Diagonal");
 		}
 		else
 		{
