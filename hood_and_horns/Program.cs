@@ -528,7 +528,9 @@ public class WeaponAttack : Skill
             // Damage calculations
             int attackValue = rnd.Next(user.Attack.Value - weapon.RndRange, user.Attack.Value + weapon.RndRange + 1);
             if (!critical) { attackValue -= target.Defense.Value; }
-            int damage = PhysicalDamage(attackValue, weapon.DmgType, target.ActiveWeapon.Weakness);
+            Weapon.DamageType targetWeakness = Weapon.DamageType.None;
+            if (target.ActiveWeapon is MyWeapon) { targetWeakness = ((MyWeapon)target.ActiveWeapon).Weakness; }
+            int damage = PhysicalDamage(attackValue, weapon.DmgType, targetWeakness);
             if (critical) { damage *= 3; Utils.Tale("CRITICAL HIT!"); } // Apply critical bonus
 
             // Events call
@@ -638,7 +640,30 @@ public class Meteor : Spell
 #region MyItems
 
 
-public class RustySword : Sword
+
+public interface MyWeapon
+{
+    Weapon.DamageType Weakness { get; }
+}
+
+
+public abstract class MySword : Sword, MyWeapon
+{
+    public virtual DamageType Weakness => DamageType.Piercing;
+}
+
+public abstract class MySpear : Spear, MyWeapon
+{
+    DamageType MyWeapon.Weakness => DamageType.Bludgeoning;
+}
+
+public abstract class MyHammer : Hammer, MyWeapon
+{
+    DamageType MyWeapon.Weakness => DamageType.Slashing;
+}
+
+
+public class RustySword : MySword
 {
     public override string Name => "Rusty Sword";
     public override int Value => 3;
@@ -646,7 +671,7 @@ public class RustySword : Sword
     public override int Durability => 10;
 }
 
-public class SteelSword : Sword
+public class SteelSword : MySword
 {
     public override string Name => "Steel Sword";
     public override int Value => 10;
@@ -654,7 +679,7 @@ public class SteelSword : Sword
     public override int Durability => 20;
 }
 
-public class Katana : Sword
+public class Katana : MySword
 {
     public override string Name => "Katana";
     public override int Value => 30;
@@ -662,7 +687,7 @@ public class Katana : Sword
     public override int Durability => 25;
 }
 
-public class Dagger : Sword
+public class Dagger : MySword
 {
     public override string Name => "Dagger";
     public override int Value => 5;
@@ -673,7 +698,7 @@ public class Dagger : Sword
     public override int Durability => 20;
 }
 
-public class Claymore : Sword
+public class Claymore : MySword
 {
     public override string Name => "Claymore";
     public override int Value => 50;
@@ -682,7 +707,7 @@ public class Claymore : Sword
     public override int Durability => 20;
 }
 
-public class ThunderBlade : Sword
+public class ThunderBlade : MySword
 {
     public override string Name => "Thunder Blade";
     public override int Value => 350;
@@ -725,10 +750,10 @@ public class MorningStar : Hammer
     public override int Durability => 20;
 }
 
-public abstract class Axe : Weapon
+public abstract class Axe : Weapon, MyWeapon
 {
     public override DamageType DmgType => DamageType.Slashing;
-    public override DamageType Weakness => DamageType.Slashing;
+    public DamageType Weakness => DamageType.Slashing;
     public override int RndRange => 25;
     public override int Precision => 80;
     public override int Critical => 20;
@@ -743,10 +768,10 @@ public class HandAxe : Axe
     public override int Durability => 20;
 }
 
-public abstract class Bow : Weapon
+public abstract class Bow : Weapon, MyWeapon
 {
     public override DamageType DmgType => DamageType.Piercing;
-    public override DamageType Weakness => DamageType.Bludgeoning;
+    public DamageType Weakness => DamageType.Bludgeoning;
     public override int RndRange => 10;
     public override int Precision => 60;
     public override int Critical => 10;

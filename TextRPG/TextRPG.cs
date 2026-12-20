@@ -17,7 +17,7 @@ namespace TextRPG
     ////////////////////////////////////////////////
     //ITEMS
     ////////////////////////////////////////////////
-    public abstract class Item// : IGameObject
+    public abstract class Item
     {
         private int uses = 0;
 
@@ -124,7 +124,6 @@ namespace TextRPG
     {
         public enum DamageType { Slashing, Bludgeoning, Piercing, Natural, None }
         public abstract DamageType DmgType { get; } // Type of damage (Slashing, Piercing, ecc.)
-        public abstract DamageType Weakness { get; }
         public abstract int Attack { get; }
         public abstract int RndRange { get; } // Amount of random in damage
         public abstract int Precision { get; } // Chances of hitting the target (%)
@@ -147,7 +146,6 @@ namespace TextRPG
     public class NaturalWeapon : Weapon
     {
         public override DamageType DmgType => DamageType.Natural;
-        public override DamageType Weakness => DamageType.None;
         public override string Name => "";
         public override int Value => 0;
         public override int Attack => 0;
@@ -167,7 +165,6 @@ namespace TextRPG
     public abstract class Sword : Weapon
     {
         public override DamageType DmgType => DamageType.Slashing;
-        public override DamageType Weakness => DamageType.Piercing;
         public override int RndRange => 5;
         public override int Precision => 90;
         public override int Critical => 10;
@@ -177,7 +174,6 @@ namespace TextRPG
     public abstract class Spear : Weapon
     {
         public override DamageType DmgType => DamageType.Piercing;
-        public override DamageType Weakness => DamageType.Bludgeoning;
         public override int RndRange => 10;
         public override int Precision => 85;
         public override int Critical => 10;
@@ -187,7 +183,6 @@ namespace TextRPG
     public abstract class Hammer : Weapon
     {
         public override DamageType DmgType => DamageType.Bludgeoning;
-        public override DamageType Weakness => DamageType.Slashing;
         public override int RndRange => 15;
         public override int Precision => 80;
         public override int Critical => 20;
