@@ -114,7 +114,6 @@ public partial class PlayerController : CharacterBody3D
 			PlayAnimation("Walking_A");
 
 			// il mouse ruota camera e player assieme solo quando il player cammina
-			_camera.SetThirdPersonRotationDegrees(RotationDegrees);
 			RotationDegrees = rotation;
 
 		}
