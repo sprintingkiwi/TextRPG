@@ -1,7 +1,0 @@
-# Godot 4+ specific ignores
-.godot/
-/android/
-*.fbx
-*.glb
-assets/
-addons/
